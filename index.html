@@ -1,0 +1,3763 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اتعلم Rust من أول سطر</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="كورس تفاعلي بالعربي لتعلم Rust كأول لغة برمجة">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a5c63'/%3E%3Cellipse cx='16' cy='20' rx='10' ry='7' fill='%23ff6f45'/%3E%3Ccircle cx='12' cy='11' r='3' fill='%23fff'/%3E%3Ccircle cx='20' cy='11' r='3' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Rakkas&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#ffffff, #062b30);
+  --foam: light-dark(#e4f3f0, #0b3a41);
+  --ink: light-dark(#08282c, #e9f6f3);
+  --soft: light-dark(#3d5c60, #a9c9c6);
+  --line: light-dark(#bcd8d4, #1c525a);
+  --sea: #0a5c63;
+  --deep: #05343a;
+  --night: #04262b;
+  --crab: #ff6f45;
+  --crab-text: light-dark(#b8330f, #ff9472);
+  --sand: light-dark(#fbe3ab, #0f4a52);
+  --ok: light-dark(#0b6b4a, #7fe0b8);
+  --title: Rakkas, "Aref Ruqaa", "Traditional Arabic", serif;
+  --body: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --code: "IBM Plex Mono", Consolas, "IBM Plex Sans Arabic", "Segoe UI", monospace;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.85 var(--body); overflow-x: clip; }
+h1, h2, h3 { font-family: var(--title); font-weight: 400; line-height: 1.25; margin: 0; text-wrap: balance; }
+a { color: var(--crab-text); text-underline-offset: 4px; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--crab); outline-offset: 2px; }
+code, pre, textarea { font-family: var(--code); direction: ltr; }
+:not(pre) > code { unicode-bidi: isolate; display: inline-block; max-width: 100%; overflow-wrap: anywhere; line-height: 1.5; background: var(--foam); padding: 0 6px; border-radius: 4px; font-size: .88em; text-align: left; }
+
+/* الشريط العلوي */
+.top { position: sticky; top: 0; z-index: 10; background: var(--deep); color: #fff; display: flex; align-items: center; gap: 24px; padding: 0 24px; min-height: 60px; }
+.top a { color: #fff; text-decoration: none; }
+.brand { font: 26px/1 var(--title); flex: none; padding-block: 12px; }
+.top nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.top nav a { flex: none; padding: 8px 12px; min-height: 44px; display: grid; place-items: center; font-size: 15px; border-radius: 6px; }
+.top nav a:hover { background: var(--sea); }
+.top nav a[aria-current] { background: #fff; color: var(--deep); }
+
+/* الأزرار */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 6px 20px; border: 0; border-radius: 8px; background: var(--crab); color: #2b0b02; font-weight: 600; text-decoration: none; line-height: 1.4; }
+.btn:hover { background: #ff8663; }
+.btn:disabled { opacity: .6; cursor: progress; }
+.btn.plain { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; font-weight: 500; }
+.btn.plain:hover { background: rgb(127 190 185 / .2); }
+
+/* الصفحة الرئيسية */
+.hero { background: var(--sea); color: #fff; padding: 56px 24px 0; }
+.hero > div { max-width: 1180px; margin: auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: end; }
+.hero .say { align-self: center; padding-bottom: 56px; }
+.hero h1 { font-size: clamp(40px, 5.4vw, 68px); line-height: 1.15; }
+.hero p { font-size: 19px; max-width: 34em; margin: 20px 0 28px; color: #dcf1ee; }
+.hero .stage { position: relative; padding-top: 118px; }
+.hero .crab { overflow: visible; position: absolute; top: 0; inset-inline-start: 50%; translate: 50% 0; width: 220px; height: 140px; }
+.hero .ed { margin: 0; border-radius: 12px 12px 0 0; position: relative; }
+.crab g { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; }
+.crab .cl { transform-origin: 100% 100%; }
+.crab .cr { transform-origin: 0% 100%; }
+.crab.happy .cl { transform: rotate(28deg) translateY(-8px); }
+.crab.happy .cr { transform: rotate(-28deg) translateY(-8px); }
+.crab.sad .cl { transform: rotate(-24deg); }
+.crab.sad .cr { transform: rotate(24deg); }
+.crab.sad .eyes { transform: translateY(7px); }
+
+.map { max-width: 1180px; margin: auto; padding: 64px 24px; }
+.map > h2 { font-size: 40px; }
+.map > p { margin: 8px 0 32px; color: var(--soft); max-width: 60ch; }
+.unit { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px; padding: 28px 0; border-top: 1.5px solid var(--line); }
+.unit h3 { font-size: 28px; }
+.unit .desc { margin: 4px 0 0; color: var(--soft); font-size: 16px; }
+.unit ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
+.unit li a { display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 6px 10px; border-radius: 8px; color: var(--ink); text-decoration: none; line-height: 1.5; }
+.unit li a:hover { background: var(--foam); }
+.dot { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; }
+.done .dot { background: var(--crab); border-color: var(--crab); }
+.dot svg { display: none; width: 14px; }
+.done .dot svg { display: block; }
+.key { outline: 2.5px solid var(--crab); outline-offset: 12px; border-radius: 2px; border-color: transparent; margin-block: 24px; }
+
+/* صفحة الدرس */
+.lesson { display: grid; grid-template-columns: 290px minmax(0, 1fr); }
+.side { background: var(--foam); }
+.side > div { position: sticky; top: 60px; max-height: calc(100vh - 60px); overflow-y: auto; scrollbar-width: thin; padding: 24px 16px 40px; }
+.side h3 { font-size: 20px; margin: 20px 8px 4px; }
+.side .unitbox:first-of-type h3 { margin-top: 12px; }
+.side a { display: flex; gap: 10px; align-items: center; padding: 5px 8px; min-height: 40px; border-radius: 6px; color: var(--ink); text-decoration: none; font-size: 15px; line-height: 1.5; }
+.side a:hover { background: var(--page); }
+.side a[aria-current] { background: var(--sea); color: #fff; }
+.side .dot { width: 18px; height: 18px; }
+.side .dot svg { width: 10px; }
+.side summary { display: none; }
+.bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 8px 8px 0; }
+.bar i { display: block; height: 100%; background: var(--crab); transition: width .4s; }
+.count { margin: 0 8px; font-size: 15px; }
+article { max-width: 840px; width: 100%; margin: 0 auto; padding: 48px 32px 80px; }
+article h1 { font-size: clamp(36px, 5vw, 50px); }
+article .goal { font-size: 20px; color: var(--soft); margin: 8px 0 32px; }
+article h2 { font-size: 30px; margin: 48px 0 8px; }
+article > p, article > ul { max-width: 68ch; margin: 12px 0; }
+article ul { padding-inline-start: 22px; }
+article li { margin: 5px 0; }
+article li::marker { color: var(--crab); }
+.note { max-width: 68ch; margin: 20px 0; padding: 14px 18px; background: var(--foam); border-radius: 8px; }
+.tbl { overflow-x: auto; margin: 20px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; line-height: 1.6; }
+th, td { text-align: start; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; border-bottom: 2px solid var(--ink); }
+
+/* الكود */
+.ed { background: var(--night); color: #dff0ee; border-radius: 10px; margin: 20px 0; overflow: hidden; }
+.ed .tag { margin: 0; padding: 8px 16px; font-size: 14px; line-height: 1.6; background: #0b4248; color: #d3ebe8; }
+.ed .tag.warn { background: #6d2a17; color: #ffe1d6; }
+.ed .code { display: flex; direction: ltr; font-size: 15px; line-height: 1.7; padding: 14px 0; }
+.ed .nums { flex: none; padding: 0 10px 0 14px; color: #6d9a9c; text-align: right; user-select: none; white-space: pre; font-family: var(--code); }
+.nums .hit { color: #2b0b02; background: var(--crab); border-radius: 3px; padding: 0 4px; margin-right: -4px; }
+.ed .scroll { flex: 1; overflow-x: auto; }
+.ed .wrap { position: relative; width: max-content; min-width: 100%; }
+.ed pre, .ed textarea { margin: 0; font: inherit; font-family: var(--code); white-space: pre; tab-size: 4; padding: 0 16px 0 6px; text-align: left; }
+.ed textarea { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; color: transparent; caret-color: #fff; resize: none; overflow: hidden; outline: 0; }
+.ed:has(textarea:focus-visible) { box-shadow: 0 0 0 3px var(--crab); }
+.ed textarea::selection { background: rgb(255 111 69 / .4); }
+.c { color: #86abaa; } .s { color: #f9d98c; } .k { color: #ff9b7c; } .n { color: #a7e8cf; } .y { color: #8fd6f5; } .m { color: #c9b8ff; } .l { color: #ffb3d1; }
+.ed .acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 14px; }
+.ed .acts .btn { font-size: 15px; }
+.out { border-top: 1px solid #1c525a; padding: 14px 16px; font-size: 15px; }
+.out h4 { margin: 0 0 4px; font: 600 15px/1.6 var(--body); }
+.out p { margin: 0 0 8px; }
+.out pre { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; padding: 0; }
+.out .err { color: #ffb39b; }
+.out .good { color: #8fe6c0; }
+.out code { background: #0b4248; }
+.out a { color: #ffb39b; }
+.out details { margin-top: 10px; }
+.out summary { cursor: pointer; min-height: 32px; }
+.out details pre { font-size: 13.5px; color: #bcd8d6; margin-top: 6px; white-space: pre; overflow-x: auto; }
+
+/* التمشية خطوة بخطوة */
+.step { margin: 24px 0; border-radius: 10px; overflow: hidden; background: var(--sea); color: #fff; }
+.step .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); direction: ltr; }
+.step .src { background: var(--night); padding: 16px 0; font: 14.5px/1.8 var(--code); overflow-x: auto; }
+.step .src div { white-space: pre; padding: 0 16px; width: max-content; min-width: 100%; }
+.step .src .on { background: var(--crab); color: #2b0b02; }
+.step .src .on span { color: inherit; }
+.step .mem { direction: rtl; padding: 16px 18px; min-height: 190px; display: flex; flex-direction: column; gap: 10px; }
+.step .mem h4 { margin: 0; font: 600 14px/1.5 var(--body); color: #c9e8e4; }
+.vars { direction: ltr; display: grid; gap: 8px; }
+.var { display: flex; align-items: center; font: 15px/1.4 var(--code); flex-wrap: wrap; row-gap: 4px; }
+.var b { font-weight: 500; background: #fff; color: var(--deep); padding: 5px 10px; border-radius: 5px 0 0 5px; }
+.var i { font-style: normal; padding: 5px 10px; border-radius: 0 5px 5px 0; background: #9fd8d0; color: var(--deep); }
+.var .own { font-family: var(--body); font-size: 14px; }
+.var u { text-decoration: none; padding: 0 8px; color: #fff; }
+.var em { font-style: normal; padding: 5px 10px; background: #fbe3ab; color: #3a2c05; border: 2px solid #d9a93d; border-radius: 3px; }
+.var small { font: 14px/1.5 var(--body); color: #c9e8e4; direction: rtl; padding-inline: 8px; }
+.var.new i, .var.new em { animation: pop .35s; }
+.var.gone b { text-decoration: line-through; opacity: .65; }
+.var.gone i { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px #7fb9b6; font-family: var(--body); font-size: 14px; }
+@keyframes pop { from { transform: scale(.8); } }
+.step .screen { margin-top: auto; background: var(--night); border-radius: 6px; padding: 8px 12px; direction: ltr; font: 14.5px/1.6 var(--code); white-space: pre-wrap; min-height: 42px; }
+.step .ctl { background: var(--deep); padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.step .ctl p { flex: 1 1 280px; margin: 0; min-height: 3.5em; display: flex; align-items: center; }
+.step .ctl p > span { display: block; }
+.step .ctl code { background: var(--sea); }
+
+/* الأسئلة والتمارين */
+.quiz { margin: 36px 0; }
+.quiz .q { font-weight: 600; font-size: 18px; margin: 0 0 10px; }
+.quiz button { display: block; width: 100%; text-align: start; min-height: 48px; padding: 10px 16px; margin: 8px 0; border: 1.5px solid var(--line); border-radius: 8px; background: var(--page); color: var(--ink); line-height: 1.6; }
+.quiz button:hover { border-color: var(--sea); background: var(--foam); }
+.quiz button.yes { border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+.quiz button.no { border-color: var(--crab-text); }
+.quiz .why { display: block; margin-top: 4px; font-size: 16px; color: var(--soft); }
+.quiz .why b { color: var(--ok); }
+.quiz .no .why b { color: var(--crab-text); }
+.task { margin: 48px 0; background: var(--sand); padding: 24px; border-radius: 14px; }
+.task h2 { margin: 0; }
+.task > p { margin: 6px 0 0; }
+.task .ed { margin: 16px 0 0; }
+.hints { margin: 14px 0 0; padding-inline-start: 22px; }
+.ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 24px; border-top: 1.5px solid var(--line); }
+
+/* القواميس */
+.find { width: 100%; max-width: 440px; min-height: 48px; padding: 8px 16px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--page); color: var(--ink); margin-bottom: 20px; }
+.dict { margin: 0; }
+.dict > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 24px; padding: 16px 0; border-top: 1px solid var(--line); }
+.dict dt { font: 500 17px/1.6 var(--code); direction: ltr; text-align: right; overflow-wrap: anywhere; }
+.dict dt small { display: block; font: 15px/1.6 var(--body); color: var(--soft); direction: rtl; }
+.dict dd { margin: 0; }
+.dict dd p { margin: 0 0 4px; }
+.dict .t { font-weight: 600; }
+footer { background: var(--deep); color: #d5ebe8; padding: 28px 24px; font-size: 15px; }
+footer > div { max-width: 1180px; margin: auto; display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; justify-content: space-between; }
+footer p { margin: 0; max-width: 70ch; }
+
+@media (max-width: 940px) {
+  .hero > div { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .hero .say { padding-bottom: 16px; }
+  .lesson { grid-template-columns: minmax(0, 1fr); }
+  .side > div { position: static; max-height: none; padding: 8px 16px; }
+  .side summary::after { content: "▾"; margin-inline-start: auto; }
+  .side details[open] summary::after { content: "▴"; }
+  .side summary { display: flex; align-items: center; min-height: 48px; cursor: pointer; font-weight: 600; }
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .top { padding: 0 16px; gap: 12px; }
+  .hero { padding: 36px 16px 0; }
+  .map { padding: 48px 16px; }
+  .unit, .unit ol { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  article { padding: 32px 16px 64px; }
+  .step .two { grid-template-columns: minmax(0, 1fr); }
+  .step .mem { min-height: 160px; }
+  .task { margin-inline: -16px; border-radius: 0; padding: 24px 16px; }
+  .dict > div { grid-template-columns: minmax(0, 1fr); }
+  .ed .code { font-size: 14px; }
+  table { font-size: 15px; }
+  th, td { padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="#home">اتعلم Rust</a>
+<nav aria-label="الأقسام"><a href="#home">الدروس</a><a href="#lab">المعمل</a><a href="#errors">الأخطاء</a><a href="#glossary">المصطلحات</a><a href="#cheatsheet">الملخص</a><a href="#setup">جهّز جهازك</a></nav></header>
+<main></main>
+<footer><div><p>لما تدوس شغّل، الكود بيتبعت لـ Rust Playground الرسمي وبيرجع بالناتج، فماتكتبش فيه أي بيانات خاصة. تقدمك محفوظ في المتصفح ده بس.</p><button class="btn plain" type="button" id="wipe">امسح تقدمي</button></div></footer>
+
+<!-- نصوص الدروس: عدّل هنا لو حبيت تزوّد أو تغيّر -->
+<script type="text/plain" id="course-src">
+== أول خطوة | تكتب أول برنامج وتفهم البيانات
+=== first-program | أول برنامج ليك | تعرف يعني إيه برنامج، وتشغّل واحد بنفسك
+البرنامج هو **قائمة أوامر** مكتوبة بالترتيب، والكمبيوتر ينفذها أمر أمر. زي وصفة الأكل: كل سطر خطوة.
+
+الكمبيوتر نفسه مابيفهمش Rust. فيه برنامج اسمه **compiler** (المترجم) بياخد الكود اللي كتبته، يراجعه، وبعدين يحوّله لملف يقدر الجهاز يشغّله. لو لقى غلطة بيقف ويقولك هي فين قبل ما البرنامج يشتغل أصلًا.
+
+ده أصغر برنامج مفيد. دوس **شغّل**:
+```rust
+fn main() {
+    println!("Hello, world!");
+}
+```
+## إيه اللي مكتوب ده؟
+- `fn main()` معناها "البرنامج يبدأ من هنا". كل برنامج Rust لازم يكون فيه `main` واحدة.
+- الأقواس `{ }` بتحدد بداية ونهاية الأوامر اللي جوه `main`.
+- `println!` أمر بيطبع سطر على الشاشة. علامة `!` جزء من اسمه، ماتنساهاش.
+- الكلام اللي بين علامتي التنصيص `" "` بيتطبع زي ما هو.
+- الفاصلة المنقوطة `;` بتقفل الأمر، زي النقطة في آخر الجملة.
+
+> هنكتب الكلام اللي جوه الكود بالإنجليزي، عشان شاشة الأوامر في Windows ساعات بتعرض العربي حروفه مفككة. الشرح كله عربي.
+
+## البرنامج بيمشي سطر سطر
+دوس **التالي** واتفرج على الكمبيوتر وهو بينفذ:
+```step
+fn main() {
+    println!("Wake up");
+    println!("Drink tea");
+    println!("Write Rust");
+}
+---
+1 | البرنامج بيبدأ من `main` دايمًا. | |
+2 | نفّذ أول أمر، فظهر أول سطر. | | Wake up
+3 | بعده اللي تحته على طول. | | Drink tea
+4 | وآخر أمر. | | Write Rust
+5 | وصلنا لقوس القفلة، فالبرنامج خلص. | |
+```
+## الغلط جزء من الشغل
+هنا ناقص `;`. شغّله، وشوف المترجم هيقولك إيه، وبعدين صلّحه بنفسك:
+```bad
+fn main() {
+    println!("First")
+    println!("Second");
+}
+```
+كل المبرمجين بيشوفوا رسايل زي دي كل يوم. الرسالة مش توبيخ، دي بتشاورلك على المكان.
+
+```quiz
+البرنامج بيبدأ التنفيذ منين؟
+- من أول سطر في الملف أيًا كان :: ممكن يكون فيه حاجات تانية فوق `main`، ومش هي البداية.
++ من `fn main()` :: صح. `main` هي نقطة البداية مهما كان مكانها في الملف.
+- من آخر سطر :: العكس، التنفيذ ماشي من فوق لتحت جوه `main`.
+```
+```task
+اطبع سطرين: الأول `My name is Sara` والتاني `I am learning Rust`.
+--- start
+fn main() {
+    // اكتب أوامرك هنا
+
+}
+--- solve
+fn main() {
+    println!("My name is Sara");
+    println!("I am learning Rust");
+}
+--- expect
+My name is Sara
+I am learning Rust
+--- hint
+محتاج تستخدم `println!` مرتين، مرة لكل سطر.
+السطر الأول هيبقى: `println!("My name is Sara");`
+```
+=== printing | الطباعة والتعليقات | تطبع كلام وأرقام مع بعض، وتكتب ملاحظات لنفسك
+عايز تطبع قيمة وسط الكلام؟ حط `{}` في المكان، والقيمة بعد الفاصلة. اعتبرها خانة فاضية بتتملي:
+```rust
+fn main() {
+    println!("I have {} books", 5);
+    println!("{} + {} = {}", 2, 3, 2 + 3);
+}
+```
+الخانات بتتملي بالترتيب: أول `{}` تاخد أول قيمة، والتانية تاخد التانية.
+
+## التعليقات
+أي حاجة بعد `//` المترجم بيتجاهلها. بنكتبها عشان نفهم الكود لما نرجعله:
+```rust
+fn main() {
+    // السطر ده للبشر بس
+    println!("This runs"); // وممكن التعليق ييجي هنا
+    // println!("This does not run");
+}
+```
+## رموز خاصة
+- `\n` سطر جديد.
+- `\"` علامة تنصيص جوه الكلام.
+- `print!` زي `println!` بس من غير ما ينزل سطر.
+```rust
+fn main() {
+    print!("Same ");
+    print!("line\n");
+    println!("She said \"hi\"");
+}
+```
+```quiz
+الكود `println!("{} {}", 1, 2);` هيطبع إيه؟
+- `{} {}` :: الأقواس دي خانات، بتتبدل بالقيم.
++ `1 2` :: بالظبط، كل خانة خدت قيمتها بالترتيب.
+- `3` :: مفيش جمع هنا، إحنا بنطبع القيمتين جنب بعض.
+```
+```task
+اطبع `Price: 20 EGP` بحيث الرقم 20 ييجي من خانة `{}` مش مكتوب جوه الكلام.
+--- start
+fn main() {
+    println!("Price: ");
+}
+--- solve
+fn main() {
+    println!("Price: {} EGP", 20);
+}
+--- expect
+Price: 20 EGP
+--- need
+\{\w*\} :: استخدم خانة `{}` جوه الكلام.
+--- hint
+حط `{}` مكان الرقم جوه علامات التنصيص.
+بعد علامة التنصيص الأخيرة اكتب فاصلة وبعدها `20`.
+```
+=== variables | المتغيرات | تخزّن قيمة باسم وترجعلها، وتعرف يعني إيه mut
+المتغير هو **صندوق عليه اسم**. بتحط فيه قيمة، وبعدين تستخدم الاسم بدل ما تكرر القيمة.
+```rust
+fn main() {
+    let age = 20;
+    println!("Age is {}", age);
+    println!("Age is {age}"); // طريقة أقصر لنفس الحاجة
+}
+```
+`let` معناها "اعمل صندوق جديد". وعلامة `=` هنا معناها "حط القيمة دي في الصندوق"، مش "يساوي" بتاعة الرياضة.
+
+## في Rust الصندوق مقفول
+لو حاولت تغيّر القيمة، المترجم هيرفض. جرّب:
+```bad E0384
+fn main() {
+    let score = 10;
+    println!("{score}");
+    score = 20;
+    println!("{score}");
+}
+```
+ليه؟ عشان لو قيمة اتغيرت من غير قصدك، هتقعد بالساعات تدور على السبب. فـ Rust بتطلب منك تقول بصراحة إن الصندوق ده **بيتغير**، بكلمة `mut` (اختصار mutable، يعني قابل للتغيير):
+```step
+fn main() {
+    let mut score = 10;
+    println!("{score}");
+    score = 20;
+    score = score + 5;
+    println!("{score}");
+}
+---
+2 | اتعمل صندوق اسمه `score` جواه 10. و`mut` بتسمح بتغييره. | score = 10 |
+3 | بنقرا القيمة ونطبعها. | score = 10 | 10
+4 | القيمة القديمة راحت، وجه مكانها 20. من غير `let` لأن الصندوق موجود أصلًا. | score = 20 |
+5 | بيحسب اليمين الأول: 20 + 5، وبعدين يحط الناتج في `score`. | score = 25 |
+6 | بنطبع القيمة الجديدة. | score = 25 | 25
+```
+## أسماء المتغيرات
+- حروف صغيرة، والكلمات بينها `_`، زي `user_name`.
+- ماينفعش يبدأ برقم أو يكون فيه مسافة.
+- اختار اسم بيوصف: `total_price` أحسن من `x`.
+
+## إعادة التعريف (shadowing)
+ينفع تكتب `let` تاني بنفس الاسم. ده صندوق **جديد** بيغطي على القديم:
+```rust
+fn main() {
+    let price = 100;
+    let price = price - 10; // صندوق جديد بنفس الاسم
+    println!("{price}");
+}
+```
+```quiz
+إمتى تحتاج `mut`؟
+- مع كل متغير :: لأ، الأصل إن القيمة ثابتة.
++ لما تحتاج تغيّر قيمة المتغير بعد ما عملته :: صح، وده بيخلي أي حد يقرا الكود عارف إيه اللي ممكن يتغير.
+- لما تطبع المتغير :: الطباعة قراءة بس، مش محتاجة `mut`.
+```
+```task
+الكود ده مش شغال. صلّحه بحيث يطبع `Coins: 5` وبعدها `Coins: 8`.
+--- start
+fn main() {
+    let coins = 5;
+    println!("Coins: {coins}");
+    coins = coins + 3;
+    println!("Coins: {coins}");
+}
+--- solve
+fn main() {
+    let mut coins = 5;
+    println!("Coins: {coins}");
+    coins = coins + 3;
+    println!("Coins: {coins}");
+}
+--- expect
+Coins: 5
+Coins: 8
+--- hint
+شغّل الكود الأول واقرا الرسالة.
+`coins` بيتغير، فمحتاج كلمة واحدة بعد `let`.
+```
+=== types | أنواع البيانات | تفرّق بين الأرقام والكلام والصح والغلط
+كل قيمة ليها **نوع**، والنوع بيحدد تقدر تعمل بيها إيه. ينفع تجمع رقمين، بس ماينفعش تجمع رقم على كلمة.
+
+| النوع | بيخزّن إيه | مثال |
+| `i32` | رقم صحيح، موجب أو سالب | `-7` |
+| `u32` | رقم صحيح مابينزلش عن صفر | `42` |
+| `f64` | رقم فيه كسر | `3.14` |
+| `bool` | صح أو غلط | `true` |
+| `char` | حرف واحد | `'R'` |
+| `&str` | نص ثابت | `"hello"` |
+
+```rust
+fn main() {
+    let age: i32 = 20;
+    let height: f64 = 1.75;
+    let is_student: bool = true;
+    let grade: char = 'A';
+    let name: &str = "Omar";
+    println!("{name} {age} {height} {is_student} {grade}");
+}
+```
+الجزء `: i32` بيقول النوع بصراحة. غالبًا مش محتاج تكتبه، لأن Rust **بتستنتج** النوع من القيمة. لو كتبت `let age = 20;` هتعتبره `i32`.
+
+## الرقم اللي جنب الحرف؟
+الحرف `i` معناه بإشارة (ينفع سالب)، و`u` من غير إشارة، و`f` فيه كسر. والرقم هو الحجم بالـ bits: كل ما كبر، شال أرقام أكبر. ابدأ بـ `i32` و`f64`. وهتقابل كمان `usize`، وده النوع المستخدم في العد والترتيب جوه القوايم.
+
+## الأنواع مابتتخلطش
+```bad E0308
+fn main() {
+    let age: i32 = "twenty";
+    println!("{age}");
+}
+```
+الرسالة `mismatched types` معناها "كنت مستني نوع وجالي نوع تاني". هتشوفها كتير.
+
+```quiz
+سعر حاجة 19.99 تخزنه في أنهي نوع؟
+- `i32` :: ده للأرقام الصحيحة بس، هيرفض الكسر.
++ `f64` :: صح، ده بيشيل الكسور.
+- `char` :: ده لحرف واحد.
+```
+```quiz
+إيه الفرق بين `'A'` و `"A"`؟
+- مفيش فرق :: في Rust فيه فرق مهم بينهم.
++ الأول `char` (حرف واحد)، والتاني نص `&str` :: صح. علامة واحدة للحرف، وعلامتين للنص.
+```
+```task
+اعمل متغير `city` فيه `"Cairo"`، ومتغير `temp` من نوع `f64` فيه `31.5`، واطبع `Cairo: 31.5`.
+--- start
+fn main() {
+    // عرّف المتغيرين هنا
+
+    println!("{city}: {temp}");
+}
+--- solve
+fn main() {
+    let city = "Cairo";
+    let temp: f64 = 31.5;
+    println!("{city}: {temp}");
+}
+--- expect
+Cairo: 31.5
+--- need
+temp\s*:\s*f64 :: اكتب نوع `temp` بصراحة: `temp: f64`.
+--- hint
+النص بيتكتب بين علامتين `" "`.
+`let temp: f64 = 31.5;`
+```
+=== math | الحساب والمقارنة | تحسب، وتفهم ليه 7 / 2 بيطلع 3
+| العلامة | معناها | مثال | الناتج |
+| `+` `-` `*` | جمع، طرح، ضرب | `4 * 3` | `12` |
+| `/` | قسمة | `7 / 2` | `3` |
+| `%` | باقي القسمة | `7 % 2` | `1` |
+
+```rust
+fn main() {
+    println!("{}", 7 / 2);     // أرقام صحيحة: الكسر بيترمي
+    println!("{}", 7.0 / 2.0); // أرقام فيها كسر
+    println!("{}", 7 % 2);     // الباقي
+    println!("{}", (2 + 3) * 4);
+}
+```
+قسمة رقمين صحيحين ناتجها رقم صحيح، فالنص بيتشال. لو عايز الكسر، استخدم `f64`.
+
+> الباقي `%` مفيد جدًا: لو `n % 2 == 0` يبقى الرقم زوجي.
+
+## تحويل النوع
+ماينفعش تجمع `i32` على `f64` مباشرة. حوّل الأول بكلمة `as`:
+```rust
+fn main() {
+    let total = 10;
+    let people = 4;
+    let share = total as f64 / people as f64;
+    println!("Each pays {share}");
+    println!("Rounded: {:.1}", share); // رقم واحد بعد العلامة
+}
+```
+## اختصارات التعديل
+`x += 5` هي نفسها `x = x + 5`. ونفس الفكرة مع `-=` و`*=` و`/=`.
+
+## المقارنة
+المقارنة ناتجها `true` أو `false`:
+```rust
+fn main() {
+    let age = 18;
+    println!("{}", age == 18); // يساوي؟ لاحظ: علامتين
+    println!("{}", age != 18); // لا يساوي؟
+    println!("{}", age >= 21); // أكبر من أو يساوي؟
+    println!("{}", age > 10 && age < 20); // الاتنين صح؟
+    println!("{}", age < 10 || age == 18); // واحد منهم على الأقل؟
+}
+```
+```quiz
+ناتج `9 / 2` في Rust إيه؟
+- `4.5` :: ده لو الأرقام `f64`، زي `9.0 / 2.0`.
++ `4` :: صح، قسمة صحيح على صحيح بترمي الكسر.
+- `5` :: مفيش تقريب، الكسر بيترمي بس.
+```
+```quiz
+الفرق بين `=` و `==`؟
++ `=` بتحط قيمة، و `==` بتسأل هل الاتنين متساويين :: بالظبط.
+- نفس الحاجة :: لأ، الخلط بينهم من أشهر غلطات البداية.
+```
+```task
+معاك 135 دقيقة. احسب كام ساعة وكام دقيقة باقية، واطبع `2h 15m`.
+--- start
+fn main() {
+    let total = 135;
+    let hours = 0;   // صلّح الحساب
+    let minutes = 0; // صلّح الحساب
+    println!("{hours}h {minutes}m");
+}
+--- solve
+fn main() {
+    let total = 135;
+    let hours = total / 60;
+    let minutes = total % 60;
+    println!("{hours}h {minutes}m");
+}
+--- expect
+2h 15m
+--- need
+% :: استخدم `%` عشان تجيب الدقايق الباقية.
+--- hint
+الساعة 60 دقيقة. القسمة الصحيحة بتديك عدد الساعات.
+الباقي من القسمة على 60 هو الدقايق.
+```
+== البرنامج بيفكر | قرارات وتكرار وتقسيم الشغل
+=== conditions | القرارات: if | تخلّي البرنامج يختار على حسب الموقف
+`if` معناها "لو". لو الشرط `true`، ينفذ اللي جوه القوسين. لو لأ، يروح لـ `else`:
+```step
+fn main() {
+    let age = 15;
+    if age >= 18 {
+        println!("Adult");
+    } else {
+        println!("Minor");
+    }
+    println!("Done");
+}
+---
+2 | اتخزنت القيمة 15. | age = 15 |
+3 | السؤال: هل 15 أكبر من أو يساوي 18؟ الإجابة `false`. | age = 15 |
+6 | عشان كده نط على طول لجزء `else`، وسطر 4 ماتنفذش خالص. | age = 15 | Minor
+8 | بعد القرار، البرنامج بيكمل عادي. | age = 15 | Done
+```
+## أكتر من احتمال
+```rust
+fn main() {
+    let score = 72;
+    if score >= 85 {
+        println!("Excellent");
+    } else if score >= 65 {
+        println!("Good");
+    } else if score >= 50 {
+        println!("Pass");
+    } else {
+        println!("Fail");
+    }
+}
+```
+الشروط بتتراجع من فوق لتحت، و**أول** شرط صح هو اللي بيتنفذ بس. غيّر `score` وجرّب.
+
+## if بترجّع قيمة
+في Rust ينفع `if` نفسها تطلع قيمة وتتخزن. لاحظ إن مفيش `;` بعد القيمة جوه القوسين:
+```rust
+fn main() {
+    let temp = 35;
+    let advice = if temp > 30 { "Stay in" } else { "Go out" };
+    println!("{advice}");
+}
+```
+## الشرط لازم يكون bool
+```bad E0308
+fn main() {
+    let n = 1;
+    if n {
+        println!("yes");
+    }
+}
+```
+لازم تسأل سؤال واضح: `if n == 1`.
+
+```quiz
+لو `score = 90` في مثال الدرجات، هيتطبع كام سطر؟
++ سطر واحد: Excellent :: صح، أول شرط صح بيقفل الباقي.
+- سطرين: Excellent و Good :: 90 فعلًا أكبر من 65، بس `else if` مابيتشافش أصلًا لو اللي قبله صح.
+- 3 سطور :: أول شرط صح بس هو اللي بيتنفذ.
+```
+```task
+اطبع `even` لو الرقم زوجي، و`odd` لو فردي. الكود لازم يشتغل صح لأي رقم، والرقم هنا 7.
+--- start
+fn main() {
+    let n = 7;
+
+}
+--- solve
+fn main() {
+    let n = 7;
+    if n % 2 == 0 {
+        println!("even");
+    } else {
+        println!("odd");
+    }
+}
+--- expect
+odd
+--- need
+if\s+n\s*%\s*2 :: استخدم `if` مع باقي القسمة على 2.
+else :: محتاج `else` للحالة التانية.
+--- hint
+الرقم الزوجي باقي قسمته على 2 بيساوي صفر.
+`if n % 2 == 0 { ... } else { ... }`
+```
+=== loops | التكرار | تكرر أوامر من غير ما تنسخها
+تخيل تطبع الأرقام من 1 لـ 1000. مش هتكتب ألف سطر، هتستخدم **loop**.
+
+## for: لما تكون عارف هتلف على إيه
+```step
+fn main() {
+    let mut sum = 0;
+    for i in 1..=3 {
+        sum += i;
+        println!("i={i} sum={sum}");
+    }
+}
+---
+2 | صندوق هنجمع فيه. | sum = 0 |
+3 | أول لفة: `i` خد أول قيمة. | sum = 0 ; i = 1 |
+4 | زوّدنا `i` على المجموع. | sum = 1 ; i = 1 |
+5 | طبعنا. | sum = 1 ; i = 1 | i=1 sum=1
+3 | رجعنا لفوق، و`i` خد القيمة اللي بعدها. | sum = 1 ; i = 2 |
+4 | 1 + 2. | sum = 3 ; i = 2 |
+5 | طبعنا. | sum = 3 ; i = 2 | i=2 sum=3
+3 | آخر قيمة. | sum = 3 ; i = 3 |
+4 | 3 + 3. | sum = 6 ; i = 3 |
+5 | طبعنا. | sum = 6 ; i = 3 | i=3 sum=6
+7 | القيم خلصت، فاللف وقف. و`i` اختفى لأنه عايش جوه الـ loop بس. | sum = 6 |
+```
+- `1..=3` يعني 1 و2 و3 (بيشمل الآخر).
+- `1..3` يعني 1 و2 بس (من غير الآخر).
+
+## while: كرر طول ما الشرط صح
+```rust
+fn main() {
+    let mut fuel = 3;
+    while fuel > 0 {
+        println!("Fuel: {fuel}");
+        fuel -= 1;
+    }
+    println!("Empty");
+}
+```
+> لو نسيت `fuel -= 1` الشرط هيفضل صح للأبد، وده اسمه infinite loop. لو حصل على جهازك وقّفه بـ Ctrl + C.
+
+## loop: كرر لحد ما أقولك كفاية
+`break` بتخرج من التكرار، و`continue` بتنط للفة اللي بعدها:
+```rust
+fn main() {
+    let mut n = 0;
+    loop {
+        n += 1;
+        if n == 2 {
+            continue; // تخطى رقم 2
+        }
+        if n > 4 {
+            break; // اخرج خالص
+        }
+        println!("{n}");
+    }
+}
+```
+```quiz
+`for i in 0..5` هيلف كام مرة؟
++ 5 مرات: 0 و1 و2 و3 و4 :: صح، الـ 5 نفسها مش محسوبة.
+- 6 مرات :: ده لو كتبت `0..=5`.
+- 4 مرات :: العد بيبدأ من الصفر، فهم خمسة.
+```
+```task
+اطبع جدول ضرب 3 من 1 لـ 5، كل سطر بالشكل ده: `3 x 1 = 3`.
+--- start
+fn main() {
+
+}
+--- solve
+fn main() {
+    for i in 1..=5 {
+        println!("3 x {} = {}", i, 3 * i);
+    }
+}
+--- expect
+3 x 1 = 3
+3 x 2 = 6
+3 x 3 = 9
+3 x 4 = 12
+3 x 5 = 15
+--- need
+for|while|loop :: استخدم تكرار بدل ما تكتب كل سطر بإيدك.
+--- hint
+`for i in 1..=5 { ... }`
+جوه اللفة: `println!("3 x {} = {}", i, 3 * i);`
+```
+=== functions | الدوال | تقسّم الشغل لأجزاء ليها اسم
+الدالة (function) هي **وصفة ليها اسم**: تكتبها مرة، وتستخدمها كل ما تحتاج. `main` نفسها دالة.
+```step
+fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+
+fn main() {
+    let total = add(2, 3);
+    println!("{total}");
+}
+---
+5 | البداية من `main` مهما كان مكانها. | |
+6 | بننادي `add` ونبعتلها 2 و3. `main` مستنية الرد. | |
+1 | دخلنا الدالة: `a` خدت 2 و`b` خدت 3. | a = 2 ; b = 3 |
+2 | آخر سطر من غير `;` هو القيمة الراجعة: 5. | a = 2 ; b = 3 |
+6 | الرد رجع واتخزن. `a` و`b` اختفوا لأن الدالة خلصت. | total = 5 |
+7 | بنطبع. | total = 5 | 5
+```
+## أجزاء الدالة
+- `add` الاسم.
+- `a: i32, b: i32` المدخلات. هنا **لازم** تكتب النوع.
+- `-> i32` نوع القيمة اللي هترجع. لو مش بترجع حاجة، ماتكتبوش.
+
+## فخ الفاصلة المنقوطة
+السطر الأخير **من غير** `;` معناه "رجّع القيمة دي". لو حطيت `;` القيمة بتضيع:
+```bad E0308
+fn double(n: i32) -> i32 {
+    n * 2;
+}
+
+fn main() {
+    println!("{}", double(4));
+}
+```
+شيل الـ `;` وهيشتغل. وينفع كمان تكتب `return n * 2;`، وده بنستخدمه غالبًا لما نحب نرجع بدري:
+```rust
+fn describe(n: i32) -> &'static str {
+    if n < 0 {
+        return "negative";
+    }
+    if n == 0 { "zero" } else { "positive" }
+}
+
+fn main() {
+    println!("{}", describe(-3));
+    println!("{}", describe(0));
+    println!("{}", describe(8));
+}
+```
+> متشغلش بالك بـ `&'static str` دلوقتي. معناها "نص ثابت مكتوب جوه البرنامج نفسه"، وهنشرح `'` في درس الـ lifetimes.
+
+```quiz
+ليه نستخدم دوال؟
+- عشان البرنامج يبقى أطول :: العكس، بتقلل التكرار.
++ عشان نكتب الحاجة مرة ونستخدمها كتير، والكود يبقى مقروء :: صح، ولو فيه غلطة تصلحها في مكان واحد.
+```
+```task
+اكتب دالة `max` تاخد رقمين `i32` وترجّع الأكبر. متغيّرش `main`.
+--- start
+// اكتب الدالة هنا
+
+fn main() {
+    println!("{}", max(3, 9));
+    println!("{}", max(10, 4));
+}
+--- solve
+fn max(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+fn main() {
+    println!("{}", max(3, 9));
+    println!("{}", max(10, 4));
+}
+--- expect
+9
+10
+--- need
+fn\s+max :: عرّف دالة اسمها `max`.
+--- hint
+البداية: `fn max(a: i32, b: i32) -> i32 { ... }`
+جواها استخدم `if a > b { a } else { b }` من غير `;`.
+```
+== قلب Rust: الملكية | أهم وحدة في الكورس، خد وقتك فيها
+=== strings | النصوص: String و &str | تفرّق بين النص الثابت والنص اللي بيكبر
+في Rust فيه نوعين للنصوص، وده بيلخبط أي حد في الأول. الفكرة بسيطة:
+
+| النوع | تخيله كـ | ينفع يكبر؟ |
+| `&str` | لافتة مكتوبة، بتقراها بس | لأ |
+| `String` | كراسة بتاعتك، تكتب فيها وتزوّد | أيوه |
+
+```rust
+fn main() {
+    let sign = "Open";                 // &str
+    let mut note = String::from("Buy"); // String
+    note.push_str(" milk");
+    note.push('!');
+    println!("{sign} / {note}");
+    println!("{} letters", note.len());
+}
+```
+`String::from` بتعمل كراسة جديدة. و`.push_str()` بتزوّد نص في آخرها. النقطة معناها "نفّذ الأمر ده **على** المتغير ده".
+
+## أوامر هتحتاجها كتير
+```rust
+fn main() {
+    let name = "  Mona Ali ";
+    let clean = name.trim();          // شيل المسافات من الأطراف
+    println!("[{clean}]");
+    println!("{}", clean.to_uppercase());
+    println!("{}", clean.contains("Ali"));
+    println!("{}", clean.replace("Ali", "Samy"));
+    let full = format!("Dr. {clean}"); // زي println بس بترجّع String
+    println!("{full}");
+}
+```
+## التحويل بينهم
+- من `&str` لـ `String`: اكتب `"text".to_string()` أو `String::from("text")`.
+- من `String` لـ `&str`: اكتب `&my_string`.
+
+## String عايشة فين؟
+الذاكرة فيها مكانين. الـ **stack** زي رف صغير مترتب: سريع، بس كل حاجة عليه حجمها ثابت. والـ **heap** زي مخزن كبير: بتحجز فيه المساحة اللي تحتاجها وممكن تكبر. النص بتاع `String` بيتحط في المخزن، والمتغير بيشيل **عنوانه**:
+```step
+fn main() {
+    let age = 20;
+    let mut s = String::from("hi");
+    s.push_str(" you");
+}
+---
+2 | رقم حجمه ثابت، فبيقعد على الـ stack على طول. | age = 20 |
+3 | النص نفسه راح الـ heap، و`s` شايل عنوانه. | age = 20 ; s = "hi" #heap |
+4 | النص كبر في المخزن، وده اللي `&str` مايقدرش يعمله. | age = 20 ; s = "hi you" #heap |
+5 | `main` خلصت، فـ `s` رجّع مكانه في المخزن لوحده. | s = #dropped |
+```
+احفظ الصورة دي، لأن الدرس الجاي كله مبني عليها.
+
+```quiz
+عايز تجمع نص حتة حتة وهو البرنامج شغال. تستخدم إيه؟
+- `&str` :: ده للقراءة بس، مايكبرش.
++ `String` مع `mut` :: صح، وبعدها `push_str`.
+- `char` :: ده حرف واحد.
+```
+```task
+ابدأ بـ `String` فيها `Hello`، وزوّد عليها ` Rust` بـ `push_str`، واطبعها.
+--- start
+fn main() {
+
+}
+--- solve
+fn main() {
+    let mut s = String::from("Hello");
+    s.push_str(" Rust");
+    println!("{s}");
+}
+--- expect
+Hello Rust
+--- need
+push_str :: استخدم `push_str`.
+String::from|to_string|String::new :: اعمل `String` مش `&str`.
+--- hint
+المتغير هيتغير، فمحتاج `mut`.
+ماتنساش المسافة اللي قبل `Rust` جوه علامات التنصيص.
+```
+=== ownership | الملكية | تفهم القاعدة اللي بتميّز Rust عن أي لغة تانية
+كل حاجة في المخزن (heap) لازم **حد ينضفها** لما نخلص منها. لغات تانية عندها عامل نضافة شغال طول الوقت وبيبطّأ البرنامج، أو بتسيب التنضيف عليك وتنسى. Rust عملت حاجة تالتة: **كل قيمة ليها مالك واحد، ولما المالك يمشي القيمة تتنضف لوحدها.**
+
+## القواعد التلاتة
+- كل قيمة ليها مالك (متغير).
+- المالك واحد بس في نفس الوقت.
+- لما المالك يخرج من القوسين `{ }` بتاعته، القيمة بتتمسح.
+
+## اللحظة اللي بتفاجئ الكل
+تخيلها عقد شقة. لو نقلت العقد باسم حد تاني، ماتقدرش تبيعها أنت تاني:
+```step
+fn main() {
+    let s1 = String::from("flat");
+    let s2 = s1;
+    println!("{s2}");
+}
+---
+2 | `s1` هو المالك للنص اللي في الـ heap. | s1 = "flat" #heap |
+3 | الملكية **اتنقلت** لـ `s2`. النص ماتنسخش، العقد بس اتغير اسمه. و`s1` بقى مش صالح. | s1 = #moved ; s2 = "flat" #heap |
+4 | `s2` المالك الجديد، فيقدر يستخدم النص. | s1 = #moved ; s2 = "flat" #heap | flat
+5 | `s2` خرج، فالنص اتمسح مرة واحدة بالظبط. | s2 = #dropped |
+```
+النقل ده اسمه **move**. ولو حاولت تستخدم `s1` بعدها:
+```bad E0382
+fn main() {
+    let s1 = String::from("flat");
+    let s2 = s1;
+    println!("{s1} {s2}");
+}
+```
+الرسالة `borrow of moved value` هي أشهر رسالة هتقابلها. معناها: "القيمة دي مابقتش عندك".
+
+## الحل الأول: نسخة حقيقية
+لو فعلًا محتاج اتنين، اعمل نسخة كاملة بـ `.clone()`:
+```rust
+fn main() {
+    let s1 = String::from("flat");
+    let s2 = s1.clone();
+    println!("{s1} {s2}");
+}
+```
+## الأرقام مالهاش دعوة
+الأرقام و`bool` و`char` صغيرين وعلى الـ stack، فبيتنسخوا لوحدهم من غير مشاكل. بنقول عليهم `Copy`:
+```rust
+fn main() {
+    let a = 5;
+    let b = a;
+    println!("{a} {b}");
+}
+```
+## الدوال كمان بتاخد الملكية
+```bad E0382
+fn show(text: String) {
+    println!("{text}");
+}
+
+fn main() {
+    let msg = String::from("hi");
+    show(msg);
+    println!("{msg}"); // msg اتنقلت لجوه show
+}
+```
+بعتّ `msg` للدالة، فالدالة بقت المالك، ولما خلصت مسحتها. هل لازم نعمل `clone` كل مرة؟ لأ، فيه حل أشيك في الدرس الجاي: **الاستلاف**.
+
+```quiz
+بعد `let b = a;` و`a` كانت `String`، مين المالك؟
+- الاتنين :: المالك واحد بس دايمًا.
++ `b` بس :: صح، والملكية اتنقلت من `a`.
+- `a` بس :: لأ، `a` سلّمت الملكية.
+```
+```quiz
+نفس السؤال، بس `a` كانت `i32` قيمتها 5. ينفع تستخدم `a` بعدها؟
++ أيوه، الأرقام بتتنسخ :: صح، لأنها `Copy`.
+- لأ، اتنقلت :: ده في `String` وأي حاجة في الـ heap، مش في الأرقام.
+```
+```task
+صلّح الكود بحيث يطبع `Nour` مرتين، باستخدام `clone`.
+--- start
+fn main() {
+    let name = String::from("Nour");
+    let copy = name;
+    println!("{name}");
+    println!("{copy}");
+}
+--- solve
+fn main() {
+    let name = String::from("Nour");
+    let copy = name.clone();
+    println!("{name}");
+    println!("{copy}");
+}
+--- expect
+Nour
+Nour
+--- need
+\.clone\(\) :: استخدم `.clone()`.
+--- hint
+المشكلة في السطر التاني، الملكية اتنقلت.
+`let copy = name.clone();`
+```
+=== borrowing | الاستلاف & | تسيب حد يقرا حاجتك من غير ما ياخدها منك
+لو صاحبك عايز يقرا كتابك، مش لازم تديهوله للأبد. **بتسلّفهوله** ويرجع. في Rust ده اسمه **borrowing**، وعلامته `&`:
+```step
+fn show(text: &String) {
+    println!("{text}");
+}
+
+fn main() {
+    let msg = String::from("hi");
+    show(&msg);
+    println!("{msg}");
+}
+---
+6 | `msg` هو المالك. | msg = "hi" #heap |
+7 | بنبعت `&msg`، يعني "بُص عليها، بس هي لسه بتاعتي". | msg = "hi" #heap |
+1 | `text` مش مالك، ده بيشاور على `msg` بس. | msg = "hi" #heap ; text = msg #ref |
+2 | يقدر يقرا عن طريق الإشارة. | msg = "hi" #heap ; text = msg #ref | hi
+3 | الدالة خلصت، والإشارة بس هي اللي راحت. النص زي ما هو. | msg = "hi" #heap |
+8 | `msg` لسه معانا. | msg = "hi" #heap | hi
+```
+`&msg` اسمها **reference** (مرجع). لاحظ إن `&` بتتكتب في مكانين: في نوع المدخل `text: &String`، وعند النداء `show(&msg)`.
+
+## قاعدة عملية
+لو الدالة هتقرا بس، خليها تستلف. وفي النصوص، اكتب `&str` بدل `&String`، لأنها بتقبل النوعين:
+```rust
+fn count(text: &str) -> usize {
+    text.len()
+}
+
+fn main() {
+    let owned = String::from("hello");
+    println!("{}", count(&owned)); // String
+    println!("{}", count("hey"));  // &str
+    println!("{owned}");
+}
+```
+## السلف للقراءة ملوش حد
+ينفع عشرة يقروا في نفس الوقت، محدش بيأذي حد:
+```rust
+fn main() {
+    let book = String::from("Rust");
+    let r1 = &book;
+    let r2 = &book;
+    println!("{r1} {r2} {book}");
+}
+```
+## بس القراءة مش تعديل
+```bad E0596
+fn add_mark(text: &String) {
+    text.push('!');
+}
+
+fn main() {
+    let s = String::from("hi");
+    add_mark(&s);
+}
+```
+سلفته يقرا، فحاول يكتب فيه. الدرس الجاي بيشرح إزاي تسمح بكده.
+
+```quiz
+`&name` معناها إيه؟
+- انسخ `name` :: النسخ بيبقى بـ `clone`.
++ إشارة لـ `name` من غير ما تاخد ملكيتها :: صح.
+- امسح `name` :: لأ خالص.
+```
+```task
+صلّح الكود من غير `clone`: خلّي `greet` تستلف الاسم بدل ما تاخده.
+--- start
+fn greet(name: String) {
+    println!("Hello {name}");
+}
+
+fn main() {
+    let user = String::from("Laila");
+    greet(user);
+    println!("Bye {user}");
+}
+--- solve
+fn greet(name: &str) {
+    println!("Hello {name}");
+}
+
+fn main() {
+    let user = String::from("Laila");
+    greet(&user);
+    println!("Bye {user}");
+}
+--- expect
+Hello Laila
+Bye Laila
+--- need
+greet\(\s*& :: ابعت مرجع عند النداء: `greet(&user)`.
+^(?![\s\S]*clone) :: حلّها من غير `clone`.
+--- hint
+غيّر نوع المدخل لـ `&str` أو `&String`.
+وغيّر النداء لـ `greet(&user)`.
+```
+=== mut-borrowing | الاستلاف للتعديل &mut | تسمح بالتعديل بأمان، وتعرف قاعدة "واحد يكتب أو كتير يقروا"
+لو عايز تسلّف حاجة لحد **يعدّل** فيها، استخدم `&mut`:
+```step
+fn add_mark(text: &mut String) {
+    text.push('!');
+}
+
+fn main() {
+    let mut s = String::from("hi");
+    add_mark(&mut s);
+    println!("{s}");
+}
+---
+6 | لازم المالك نفسه يكون `mut`. | s = "hi" #heap |
+7 | بنسلّف `s` مع إذن بالتعديل. | s = "hi" #heap |
+1 | `text` بيشاور على `s`، ومعاه إذن كتابة. | s = "hi" #heap ; text = s #mutref |
+2 | التعديل بيحصل في النص الأصلي، مش في نسخة. | s = "hi!" #heap ; text = s #mutref |
+8 | رجعنا و`s` اتغيرت فعلًا. | s = "hi!" #heap | hi!
+```
+لاحظ `mut` في 3 أماكن: عند المالك، وفي نوع المدخل، وعند النداء. كل الأطراف موافقة بصراحة.
+
+## القاعدة الذهبية
+في أي لحظة، يا إما:
+- **واحد بس** بيكتب (`&mut`)،
+- أو **أي عدد** بيقروا (`&`).
+
+مش الاتنين مع بعض. زي ورقة امتحان: كتير يقروها مع بعض، بس لو حد بيمسح ويكتب، محدش يقرا دلوقتي.
+```bad E0502
+fn main() {
+    let mut s = String::from("hi");
+    let reader = &s;
+    s.push('!');          // محاولة تعديل
+    println!("{reader}"); // والقارئ لسه بيقرا
+}
+```
+## الحل: خلّص القراءة الأول
+السلف بينتهي بعد **آخر استخدام** ليه، مش عند آخر القوس:
+```rust
+fn main() {
+    let mut s = String::from("hi");
+    let reader = &s;
+    println!("{reader}"); // آخر استخدام للقارئ
+    s.push('!');          // دلوقتي مسموح
+    println!("{s}");
+}
+```
+## تعديل رقم عن طريق مرجع
+مع الأرقام بنكتب `*` قبل المرجع، ومعناها "القيمة اللي بيشاور عليها":
+```rust
+fn add_ten(n: &mut i32) {
+    *n += 10;
+}
+
+fn main() {
+    let mut score = 5;
+    add_ten(&mut score);
+    println!("{score}");
+}
+```
+## ملخص الملكية
+| عايز الدالة | اكتب | بعد النداء |
+| تقرا بس | `&T` | لسه معاك |
+| تعدّل | `&mut T` | لسه معاك ومتعدلة |
+| تاخدها خالص | `T` | راحت منك |
+
+> `T` هنا رمز لأي نوع، زي `String` أو `i32`.
+
+```quiz
+كام `&mut` ينفع يكونوا شغالين على نفس المتغير في نفس اللحظة؟
++ واحد بس :: صح، وده بيمنع إن اتنين يعدلوا نفس الحاجة ويبوظوها.
+- اتنين :: هتاخد الخطأ `E0499`.
+- أي عدد :: ده للقراءة `&` بس.
+```
+```task
+اكتب دالة `double` تاخد `&mut i32` وتضاعف الرقم الأصلي.
+--- start
+// اكتب الدالة هنا
+
+fn main() {
+    let mut points = 21;
+    double(&mut points);
+    println!("{points}");
+}
+--- solve
+fn double(n: &mut i32) {
+    *n *= 2;
+}
+
+fn main() {
+    let mut points = 21;
+    double(&mut points);
+    println!("{points}");
+}
+--- expect
+42
+--- need
+&mut\s+i32 :: المدخل لازم يكون `&mut i32`.
+--- hint
+`fn double(n: &mut i32) { ... }`
+عشان توصل للقيمة نفسها: `*n *= 2;`
+```
+== تنظيم البيانات | قوايم وأشكال وحالات ممكن تغلط
+=== vectors | القوايم: Vec | تخزّن مجموعة قيم وتلف عليها
+`Vec` قائمة بتكبر وتصغر، وكل اللي فيها من **نفس النوع**:
+```rust
+fn main() {
+    let mut tasks = vec!["study", "eat"];
+    tasks.push("sleep");
+    println!("{:?}", tasks);
+    println!("First: {}", tasks[0]);
+    println!("Count: {}", tasks.len());
+}
+```
+- العد بيبدأ من **صفر**: أول عنصر `tasks[0]`.
+- `{:?}` بتطبع الحاجة بشكلها الداخلي، ومفيدة جدًا مع القوايم.
+
+## اللف على القائمة
+```step
+fn main() {
+    let nums = vec![4, 7];
+    let mut sum = 0;
+    for n in &nums {
+        sum += n;
+    }
+    println!("{sum} {}", nums.len());
+}
+---
+2 | القائمة في الـ heap. | nums = [4, 7] #heap |
+3 | | nums = [4, 7] #heap ; sum = 0 |
+4 | `&nums` يعني بنستلفها نلف عليها. `n` بيشاور على 4. | nums = [4, 7] #heap ; sum = 0 ; n = 4 |
+5 | | nums = [4, 7] #heap ; sum = 4 ; n = 4 |
+4 | العنصر اللي بعده. | nums = [4, 7] #heap ; sum = 4 ; n = 7 |
+5 | | nums = [4, 7] #heap ; sum = 11 ; n = 7 |
+7 | القائمة لسه معانا، عشان استلفناها بس. | nums = [4, 7] #heap ; sum = 11 | 11 2
+```
+> لو كتبت `for n in nums` من غير `&`، الـ loop هياخد ملكية القائمة، ومش هتقدر تستخدمها بعدها.
+
+## لو طلبت مكان مش موجود؟
+`nums[99]` هيوقّف البرنامج فجأة، وده اسمه **panic**. الأأمن `.get()`، وهنفهم ناتجها في درس Option:
+```rust
+fn main() {
+    let nums = vec![4, 7];
+    println!("{:?}", nums.get(0));
+    println!("{:?}", nums.get(99));
+}
+```
+## أوامر مهمة
+| الأمر | بيعمل إيه |
+| `v.push(x)` | يزوّد في الآخر |
+| `v.pop()` | يشيل آخر واحد |
+| `v.remove(0)` | يشيل من مكان معين |
+| `v.sort()` | يرتّب |
+| `v.contains(&x)` | موجود ولا لأ؟ |
+| `v.is_empty()` | فاضية؟ |
+
+## و array؟
+لو العدد ثابت ومش هيتغير، فيه `array`: اكتب `let days = [1, 2, 3];` من غير `vec!`.
+
+```quiz
+`let v = vec![10, 20, 30];` يبقى `v[1]` بكام؟
+- 10 :: ده `v[0]`، العد من صفر.
++ 20 :: صح.
+- 30 :: ده `v[2]`.
+```
+```task
+اطبع أكبر رقم في القائمة عن طريق loop. الناتج `Max: 42`.
+--- start
+fn main() {
+    let nums = vec![12, 42, 7, 31];
+    let mut max = nums[0];
+
+    println!("Max: {max}");
+}
+--- solve
+fn main() {
+    let nums = vec![12, 42, 7, 31];
+    let mut max = nums[0];
+    for n in &nums {
+        if *n > max {
+            max = *n;
+        }
+    }
+    println!("Max: {max}");
+}
+--- expect
+Max: 42
+--- need
+for|while|iter :: لف على القائمة بدل ما تكتب الرقم بإيدك.
+--- hint
+لف بـ `for n in &nums`، ولو `n` أكبر من `max` غيّر `max`.
+`n` هنا مرجع، فقارن بـ `*n > max`.
+```
+=== structs | الهياكل: struct | تجمع بيانات مرتبطة في حاجة واحدة
+الطالب عنده اسم وسن ودرجة. بدل 3 متغيرات متفرقة، اعمل **استمارة** فيها 3 خانات:
+```rust
+struct Student {
+    name: String,
+    age: u32,
+    grade: f64,
+}
+
+fn main() {
+    let mut s = Student {
+        name: String::from("Youssef"),
+        age: 19,
+        grade: 88.5,
+    };
+    s.grade += 2.0;
+    println!("{} ({}) = {}", s.name, s.age, s.grade);
+}
+```
+- `struct Student { ... }` تصميم الاستمارة: أسماء الخانات وأنواعها.
+- `Student { name: ..., ... }` استمارة متعبية فعلًا، واسمها **instance**.
+- النقطة `s.name` بتوصلك للخانة.
+- أسماء الـ struct بتبدأ بحرف كبير: `BankAccount`.
+
+## الطباعة محتاجة إذن
+لو حاولت تطبع struct بـ `{:?}` من غير `derive`، المترجم هيرفض. حط السطر ده فوقه:
+```rust
+#[derive(Debug, Clone)]
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn main() {
+    let p = Point { x: 3, y: 4 };
+    let q = p.clone();
+    println!("{:?}", p);
+    println!("{:#?}", q); // نسخة مفرودة على سطور
+    println!("{}", p.x + q.y);
+}
+```
+`#[derive(...)]` بتقول للمترجم "اكتبلي القدرات الجاهزة دي": `Debug` للطباعة، و`Clone` للنسخ.
+
+## دالة بتستلف struct
+```rust
+struct Product {
+    name: String,
+    price: f64,
+    qty: u32,
+}
+
+fn total(p: &Product) -> f64 {
+    p.price * p.qty as f64
+}
+
+fn main() {
+    let tea = Product { name: "Tea".to_string(), price: 12.5, qty: 4 };
+    println!("{}: {}", tea.name, total(&tea));
+}
+```
+```quiz
+عايز تغيّر `s.age`. إيه المطلوب؟
++ المتغير `s` نفسه يكون `mut` :: صح، الـ `mut` بيبقى على المتغير كله مش على خانة.
+- تكتب `mut` جنب الخانة في التصميم :: مفيش حاجة اسمها كده في Rust.
+```
+```task
+صمّم struct اسمه `Book` فيه `title` (نوعه `String`) و`pages` (نوعه `u32`)، واعمل كتاب، واطبع `Dune has 600 pages`.
+--- start
+// صمّم Book هنا
+
+fn main() {
+
+}
+--- solve
+struct Book {
+    title: String,
+    pages: u32,
+}
+
+fn main() {
+    let b = Book { title: String::from("Dune"), pages: 600 };
+    println!("{} has {} pages", b.title, b.pages);
+}
+--- expect
+Dune has 600 pages
+--- need
+struct\s+Book :: عرّف `struct Book`.
+pages\s*:\s*u32 :: الخانة `pages` نوعها `u32`.
+--- hint
+`struct Book { title: String, pages: u32 }`
+واطبع بـ `b.title` و`b.pages`.
+```
+=== methods | أفعال الهياكل: impl | تدّي الـ struct أفعال يعملها
+الـ struct بيوصف **إيه** هي الحاجة. و`impl` بيوصف **بتعمل إيه**. الدالة اللي جوه `impl` اسمها **method**:
+```rust
+struct Account {
+    owner: String,
+    balance: i32,
+}
+
+impl Account {
+    // بتعمل حساب جديد
+    fn new(owner: &str) -> Account {
+        Account { owner: owner.to_string(), balance: 0 }
+    }
+
+    // بتعدّل
+    fn deposit(&mut self, amount: i32) {
+        self.balance += amount;
+    }
+
+    // بتقرا بس
+    fn show(&self) {
+        println!("{}: {}", self.owner, self.balance);
+    }
+}
+
+fn main() {
+    let mut acc = Account::new("Hana");
+    acc.deposit(100);
+    acc.deposit(50);
+    acc.show();
+}
+```
+## self معناها "أنا"
+`self` هو الحاجة اللي ناديت عليها. في `acc.show()`، الـ `self` هو `acc`. ونفس قواعد الملكية اللي عرفتها:
+
+| أول مدخل | معناه |
+| `&self` | هقرا نفسي بس |
+| `&mut self` | هعدّل في نفسي |
+| `self` | هستهلك نفسي، ومش هينفع تستخدمني بعدها |
+
+## النقطة ولا `::`؟
+- `acc.deposit(100)` بالنقطة: فعل بيحصل على حساب **موجود**.
+- `Account::new("Hana")` بـ `::` : لسه مفيش حساب، فبننادي على النوع نفسه. ودي نفس فكرة `String::from`.
+
+```quiz
+method بتزوّد عداد جوه الـ struct، أول مدخل ليها إيه؟
+- `&self` :: ده للقراءة بس، وهتاخد خطأ لما تعدّل.
++ `&mut self` :: صح.
+- من غير حاجة :: ساعتها مش هتعرف توصل للعداد.
+```
+```task
+كمّل `Counter`: محتاج method اسمها `up` تزوّد `value` بواحد. الناتج `3`.
+--- start
+struct Counter {
+    value: i32,
+}
+
+impl Counter {
+    fn new() -> Counter {
+        Counter { value: 0 }
+    }
+
+    // اكتب up هنا
+}
+
+fn main() {
+    let mut c = Counter::new();
+    c.up();
+    c.up();
+    c.up();
+    println!("{}", c.value);
+}
+--- solve
+struct Counter {
+    value: i32,
+}
+
+impl Counter {
+    fn new() -> Counter {
+        Counter { value: 0 }
+    }
+
+    fn up(&mut self) {
+        self.value += 1;
+    }
+}
+
+fn main() {
+    let mut c = Counter::new();
+    c.up();
+    c.up();
+    c.up();
+    println!("{}", c.value);
+}
+--- expect
+3
+--- need
+fn\s+up\s*\(\s*&mut\s+self :: `up` بتعدّل، فمحتاجة `&mut self`.
+--- hint
+`fn up(&mut self) { ... }`
+جواها: `self.value += 1;`
+```
+=== enums | الاختيارات: enum و match | توصف حاجة ليها كام حالة محددة
+إشارة المرور حمرا **أو** صفرا **أو** خضرا، ومفيش رابع. ده بالظبط الـ `enum`:
+```rust
+enum Light {
+    Red,
+    Yellow,
+    Green,
+}
+
+fn action(light: &Light) -> &'static str {
+    match light {
+        Light::Red => "Stop",
+        Light::Yellow => "Slow down",
+        Light::Green => "Go",
+    }
+}
+
+fn main() {
+    for l in [Light::Red, Light::Yellow, Light::Green] {
+        println!("{}", action(&l));
+    }
+}
+```
+`match` زي لوحة توزيع: بتبص على القيمة، وتبعتها للطريق المناسب. السهم `=>` يعني "يبقى اعمل كذا".
+
+## match مابتنساش
+لو نسيت حالة، المترجم بيوقفك:
+```bad E0004
+enum Light {
+    Red,
+    Yellow,
+    Green,
+}
+
+fn main() {
+    let l = Light::Yellow;
+    match l {
+        Light::Red => println!("Stop"),
+        Light::Green => println!("Go"),
+    }
+}
+```
+يعني لو بعد سنة زوّدت حالة جديدة، المترجم هيوريك كل مكان محتاج يتعدّل.
+
+## الحالة ممكن تشيل بيانات
+```rust
+enum Payment {
+    Cash(u32),
+    Card { number: String, amount: u32 },
+    Free,
+}
+
+fn describe(p: &Payment) -> String {
+    match p {
+        Payment::Cash(amount) => format!("Cash {amount}"),
+        Payment::Card { number, amount } => format!("Card {number}: {amount}"),
+        Payment::Free => "Free".to_string(),
+    }
+}
+
+fn main() {
+    println!("{}", describe(&Payment::Cash(50)));
+    println!("{}", describe(&Payment::Card { number: "**42".to_string(), amount: 80 }));
+    println!("{}", describe(&Payment::Free));
+}
+```
+## match مع الأرقام
+`_` معناها "أي حاجة تانية"، و`|` معناها "أو":
+```rust
+fn main() {
+    let day = 6;
+    let kind = match day {
+        5 | 6 => "weekend",
+        1..=4 | 7 => "work day",
+        _ => "not a day",
+    };
+    println!("{kind}");
+}
+```
+```quiz
+إمتى تختار `enum` بدل `struct`؟
++ لما الحاجة تكون **واحدة من** كام احتمال :: صح. الـ enum يعني "أو"، والـ struct يعني "و".
+- لما الحاجة يكون ليها كام خانة مع بعض :: دي `struct`.
+```
+```task
+كمّل `area`: المربع مساحته ضلع × ضلع، والمستطيل عرض × طول. الناتج `25` وبعده `12`.
+--- start
+enum Shape {
+    Square(i32),
+    Rect(i32, i32),
+}
+
+fn area(s: &Shape) -> i32 {
+    // اكتب match هنا
+    0
+}
+
+fn main() {
+    println!("{}", area(&Shape::Square(5)));
+    println!("{}", area(&Shape::Rect(3, 4)));
+}
+--- solve
+enum Shape {
+    Square(i32),
+    Rect(i32, i32),
+}
+
+fn area(s: &Shape) -> i32 {
+    match s {
+        Shape::Square(side) => side * side,
+        Shape::Rect(w, h) => w * h,
+    }
+}
+
+fn main() {
+    println!("{}", area(&Shape::Square(5)));
+    println!("{}", area(&Shape::Rect(3, 4)));
+}
+--- expect
+25
+12
+--- need
+match :: استخدم `match`.
+--- hint
+`match s { Shape::Square(side) => ..., Shape::Rect(w, h) => ... }`
+امسح الصفر اللي في آخر الدالة، عشان ناتج الـ match هو اللي يرجع.
+```
+=== option | ممكن يبقى فيه وممكن لأ: Option | تتعامل مع الحاجة الناقصة من غير ما البرنامج يقع
+دوّرت على رقم صاحبك في الموبايل. يا لقيته، يا مش موجود. في لغات كتير، "مش موجود" بيوقّع البرنامج. في Rust ده **نوع**:
+
+- `Some(value)` فيه قيمة.
+- `None` مفيش.
+
+```rust
+fn find_phone(name: &str) -> Option<&'static str> {
+    match name {
+        "Ali" => Some("0100"),
+        "Mai" => Some("0122"),
+        _ => None,
+    }
+}
+
+fn main() {
+    match find_phone("Ali") {
+        Some(number) => println!("Call {number}"),
+        None => println!("Not found"),
+    }
+}
+```
+`Option` علبة مقفولة: ممكن جواها حاجة وممكن فاضية. ولازم **تفتحها وتبص** قبل ما تستخدم اللي جواها. غيّر الاسم لـ `"Zed"` وشغّل.
+
+## ماتقدرش تنسى
+```bad E0369
+fn main() {
+    let nums = vec![1, 2, 3];
+    let first = nums.get(0); // Option
+    println!("{}", first + 10);
+}
+```
+## طرق أقصر لفتح العلبة
+```rust
+fn main() {
+    let nums = vec![10, 20];
+
+    // نفّذ بس لو فيه قيمة
+    if let Some(n) = nums.get(0) {
+        println!("Got {n}");
+    }
+
+    // قيمة بديلة لو فاضية
+    let missing = nums.get(9).unwrap_or(&0);
+    println!("{missing}");
+
+    // اخرج بدري لو فاضية
+    let Some(second) = nums.get(1) else {
+        println!("No second");
+        return;
+    };
+    println!("{second}");
+}
+```
+> `.unwrap()` بتفتح العلبة بالعافية، ولو طلعت فاضية البرنامج بيقع. ماشي في التجارب، بس بلاش في برنامج حقيقي.
+
+```quiz
+دالة ممكن ماتلاقيش نتيجة، ترجّع إيه؟
+- ترجّع 0 :: الصفر ممكن يكون إجابة حقيقية، فهتتلخبط.
++ `Option` :: صح، واللي يناديها هيضطر يفكر في حالة `None`.
+- توقّف البرنامج :: عدم وجود نتيجة موقف عادي، مش كارثة.
+```
+```task
+اكتب `first_even` ترجّع أول رقم زوجي في القائمة، أو `None` لو مفيش.
+--- start
+fn first_even(nums: &Vec<i32>) -> Option<i32> {
+    // اكتب هنا
+    None
+}
+
+fn main() {
+    println!("{:?}", first_even(&vec![3, 8, 5, 6]));
+    println!("{:?}", first_even(&vec![1, 3]));
+}
+--- solve
+fn first_even(nums: &Vec<i32>) -> Option<i32> {
+    for n in nums {
+        if n % 2 == 0 {
+            return Some(*n);
+        }
+    }
+    None
+}
+
+fn main() {
+    println!("{:?}", first_even(&vec![3, 8, 5, 6]));
+    println!("{:?}", first_even(&vec![1, 3]));
+}
+--- expect
+Some(8)
+None
+--- need
+Some\( :: رجّع القيمة جوه `Some(...)`.
+--- hint
+لف على القائمة، وأول ما تلاقي زوجي ارجع بيه: `return Some(*n);`
+سيب `None` في آخر الدالة: لو وصلنا لها يبقى مفيش زوجي.
+```
+=== result | لما حاجة تفشل: Result | تمسك الأخطاء وتتصرف فيها
+`Option` بتقول "مفيش". أما `Result` فبتقول "فشل، **والسبب كذا**":
+
+- `Ok(value)` نجح.
+- `Err(reason)` فشل وده السبب.
+
+```rust
+fn divide(a: i32, b: i32) -> Result<i32, String> {
+    if b == 0 {
+        return Err("cannot divide by zero".to_string());
+    }
+    Ok(a / b)
+}
+
+fn main() {
+    for b in [2, 0] {
+        match divide(10, b) {
+            Ok(n) => println!("Result: {n}"),
+            Err(e) => println!("Error: {e}"),
+        }
+    }
+}
+```
+## تحويل نص لرقم
+أي حاجة يكتبها المستخدم بتجيلك نص. `.parse()` بتحاول تحوّله، وممكن تفشل، فبترجّع `Result`:
+```rust
+fn main() {
+    for text in ["42", "abc"] {
+        let number: Result<i32, _> = text.parse();
+        match number {
+            Ok(n) => println!("{n} is a number"),
+            Err(_) => println!("{text} is not a number"),
+        }
+    }
+}
+```
+## علامة الاستفهام ?
+لما يبقى عندك كذا خطوة وكل واحدة ممكن تفشل، الـ `match` بيكتر. علامة `?` معناها "لو نجح هات القيمة، ولو فشل ارجع بالخطأ فورًا":
+```rust
+use std::num::ParseIntError;
+
+fn sum(a: &str, b: &str) -> Result<i32, ParseIntError> {
+    let x: i32 = a.parse()?;
+    let y: i32 = b.parse()?;
+    Ok(x + y)
+}
+
+fn main() {
+    println!("{:?}", sum("2", "3"));
+    println!("{}", sum("2", "x").is_err());
+}
+```
+`?` بتشتغل بس جوه دالة بترجّع `Result` أو `Option`.
+
+## panic ولا Result؟
+- **Result** لأي حاجة متوقع تفشل: ملف مش موجود، أو مستخدم كتب غلط.
+- **panic!** لو حصل مستحيل، يعني فيه غلطة في الكود نفسه.
+
+```quiz
+`?` بتعمل إيه لو القيمة `Err`؟
++ بترجّع الخطأ من الدالة فورًا :: صح، وباقي الدالة مابيتنفذش.
+- بتوقّف البرنامج كله :: ده `unwrap()`.
+- بتتجاهل الخطأ :: Rust مابتسيبكش تتجاهله.
+```
+```task
+اكتب `check_age`: لو السن أقل من 18 رجّع `Err("too young")`، غير كده رجّع `Ok` بالسن.
+--- start
+fn check_age(age: u32) -> Result<u32, String> {
+    // اكتب هنا
+    Ok(0)
+}
+
+fn main() {
+    println!("{:?}", check_age(25));
+    println!("{:?}", check_age(12));
+}
+--- solve
+fn check_age(age: u32) -> Result<u32, String> {
+    if age < 18 {
+        return Err("too young".to_string());
+    }
+    Ok(age)
+}
+
+fn main() {
+    println!("{:?}", check_age(25));
+    println!("{:?}", check_age(12));
+}
+--- expect
+Ok(25)
+Err("too young")
+--- need
+Err\( :: رجّع `Err(...)` في حالة الفشل.
+--- hint
+نوع الخطأ `String`، فاستخدم `"too young".to_string()`.
+`if age < 18 { return Err(...); }` وبعدها `Ok(age)`.
+```
+=== hashmap | القاموس: HashMap | تدوّر على قيمة باسمها
+في القائمة بتوصل بالرقم. في `HashMap` بتوصل **بمفتاح**، زي دليل التليفون: الاسم مفتاح، والرقم قيمة.
+```rust
+use std::collections::HashMap;
+
+fn main() {
+    let mut prices = HashMap::new();
+    prices.insert("tea", 10);
+    prices.insert("coffee", 25);
+
+    match prices.get("tea") {
+        Some(p) => println!("Tea: {p}"),
+        None => println!("No tea"),
+    }
+
+    prices.insert("tea", 12); // نفس المفتاح: القيمة بتتبدل
+    println!("{}", prices["tea"]);
+    println!("{}", prices.contains_key("juice"));
+}
+```
+`use` في أول الملف معناها "هستخدم الأداة دي من المكتبة". و`std` هي المكتبة الأساسية اللي بتيجي مع Rust.
+
+## العد بـ entry
+أشهر استخدام: كل حاجة اتكررت كام مرة؟
+```rust
+use std::collections::HashMap;
+
+fn main() {
+    let text = "rust is fun and rust is fast";
+    let mut counts = HashMap::new();
+    for word in text.split_whitespace() {
+        *counts.entry(word).or_insert(0) += 1;
+    }
+
+    // الترتيب في HashMap عشوائي، فبنرتب قبل الطباعة
+    let mut words: Vec<_> = counts.iter().collect();
+    words.sort();
+    for (word, n) in words {
+        println!("{word}: {n}");
+    }
+}
+```
+`entry(word).or_insert(0)` معناها: "هات خانة الكلمة دي، ولو مش موجودة اعملها بصفر". وبعدين بنزوّد واحد.
+
+```quiz
+لو طبعت `HashMap` مرتين في تشغيلتين، الترتيب هيبقى واحد؟
+- أيوه، بترتيب الإضافة :: لأ، `HashMap` مابتحفظش ترتيب.
++ مش مضمون :: صح. لو محتاج ترتيب، رتّب بنفسك أو استخدم `BTreeMap`.
+```
+```task
+سجّل درجتين: `Ali` بـ 90 و`Mona` بـ 95، واطبع درجة Mona بالشكل `Mona: 95`.
+--- start
+use std::collections::HashMap;
+
+fn main() {
+
+}
+--- solve
+use std::collections::HashMap;
+
+fn main() {
+    let mut grades = HashMap::new();
+    grades.insert("Ali", 90);
+    grades.insert("Mona", 95);
+    if let Some(g) = grades.get("Mona") {
+        println!("Mona: {g}");
+    }
+}
+--- expect
+Mona: 95
+--- need
+HashMap::new|HashMap::from :: اعمل `HashMap`.
+Ali :: سجّل Ali كمان.
+--- hint
+`let mut grades = HashMap::new();` وبعدها `insert` مرتين.
+هات القيمة بـ `grades.get("Mona")` وافتح الـ `Option`.
+```
+== كود المحترفين | أدوات بتخلي الكود أقصر وأأمن
+=== iterators | السلاسل: iterators و closures | تعالج قايمة كاملة في سطر مقروء
+تخيل خط إنتاج: القيم بتمشي على سير، وكل محطة بتعمل حاجة. المحطة الأولى بتفلتر، والتانية بتعدّل، والأخيرة بتجمع:
+```rust
+fn main() {
+    let nums = vec![1, 2, 3, 4, 5, 6];
+    let result: Vec<i32> = nums
+        .iter()                  // شغّل السير
+        .filter(|n| *n % 2 == 0) // عدّي الزوجي بس
+        .map(|n| n * 10)         // اضرب كل واحد في 10
+        .collect();              // جمّعهم في قائمة
+    println!("{:?}", result);
+}
+```
+## إيه `|n|` دي؟
+دي **closure**: دالة صغيرة من غير اسم. `|n|` المدخل، واللي بعدها الناتج. يعني `|n| n * 10` هي "خد رقم ورجّعه مضروب في عشرة".
+```rust
+fn main() {
+    let bonus = 5;
+    let add_bonus = |score: i32| score + bonus; // شايفة bonus اللي بره
+    println!("{}", add_bonus(10));
+}
+```
+الفرق عن الدالة العادية إن الـ closure **شايفة** المتغيرات اللي حواليها.
+
+## المحطات الأخيرة
+```rust
+fn main() {
+    let nums = [3, 9, 4];
+    println!("{}", nums.iter().sum::<i32>());
+    println!("{:?}", nums.iter().max());
+    println!("{}", nums.iter().filter(|n| **n > 3).count());
+    println!("{}", nums.iter().any(|n| *n == 9));
+    println!("{:?}", nums.iter().position(|n| *n == 4));
+}
+```
+> السير مابيتحركش لوحده. من غير محطة أخيرة زي `collect` أو `sum`، مفيش حاجة هتحصل.
+
+النجمة `*n` عشان `iter()` بتدّيك مراجع مش القيم نفسها. و`filter` بتستلف كمان مرة، فساعات بتشوف نجمتين.
+
+```quiz
+`map` بتعمل إيه؟
++ بتحوّل كل عنصر لحاجة تانية :: صح، والعدد بيفضل زي ما هو.
+- بتشيل عناصر :: دي `filter`.
+- بتجمع كله في رقم :: دي `sum` أو `fold`.
+```
+```task
+من القائمة، اجمع مربعات الأرقام الفردية بس باستخدام iterators. الناتج `35`.
+--- start
+fn main() {
+    let nums = vec![1, 2, 3, 4, 5];
+    let total: i32 = 0;
+    println!("{total}");
+}
+--- solve
+fn main() {
+    let nums = vec![1, 2, 3, 4, 5];
+    let total: i32 = nums.iter().filter(|n| *n % 2 == 1).map(|n| n * n).sum();
+    println!("{total}");
+}
+--- expect
+35
+--- need
+\.filter\( :: استخدم `filter` للأرقام الفردية.
+\.map\( :: استخدم `map` للتربيع.
+--- hint
+الترتيب: `iter` ثم `filter` ثم `map` ثم `sum`.
+`nums.iter().filter(|n| *n % 2 == 1).map(|n| n * n).sum()`
+```
+=== traits | القدرات المشتركة: trait | تتفق على فعل، وكل نوع ينفذه بطريقته
+الـ trait زي **شرط في إعلان وظيفة**: "مطلوب حد يعرف يتكلم". مش مهم هو مين، المهم يقدر يعمل كده.
+```rust
+trait Speak {
+    fn speak(&self) -> String;
+
+    // تنفيذ جاهز، اللي عايز يغيّره يغيّره
+    fn twice(&self) -> String {
+        format!("{0} {0}", self.speak())
+    }
+}
+
+struct Cat;
+struct Robot {
+    id: u32,
+}
+
+impl Speak for Cat {
+    fn speak(&self) -> String {
+        "Meow".to_string()
+    }
+}
+
+impl Speak for Robot {
+    fn speak(&self) -> String {
+        format!("Unit {}", self.id)
+    }
+}
+
+// تقبل أي حاجة بتعرف تتكلم
+fn introduce(thing: &impl Speak) {
+    println!("{}", thing.speak());
+}
+
+fn main() {
+    introduce(&Cat);
+    introduce(&Robot { id: 7 });
+    println!("{}", Cat.twice());
+}
+```
+## إنت بتستخدمها من زمان
+`Debug` و`Clone` اللي كتبناهم في `derive` هما traits. والـ trait اللي ورا `{}` اسمه `Display`، وتقدر تنفذه بنفسك:
+```rust
+use std::fmt;
+
+struct Money {
+    amount: u32,
+}
+
+impl fmt::Display for Money {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{} EGP", self.amount)
+    }
+}
+
+fn main() {
+    let m = Money { amount: 250 };
+    println!("You have {m}");
+}
+```
+## قائمة فيها أنواع مختلفة
+`Vec` عايزة نوع واحد. لو محتاج تخلط، حط كل حاجة في `Box` واكتب `dyn` قبل اسم الـ trait:
+```rust
+trait Area {
+    fn area(&self) -> f64;
+}
+struct Square(f64);
+struct Circle(f64);
+
+impl Area for Square {
+    fn area(&self) -> f64 {
+        self.0 * self.0
+    }
+}
+impl Area for Circle {
+    fn area(&self) -> f64 {
+        3.14 * self.0 * self.0
+    }
+}
+
+fn main() {
+    let shapes: Vec<Box<dyn Area>> = vec![Box::new(Square(2.0)), Box::new(Circle(1.0))];
+    for s in &shapes {
+        println!("{}", s.area());
+    }
+}
+```
+`Box` يعني "حط القيمة في الـ heap وخلّي معايا عنوانها". كده كل العناصر حجمها واحد في القائمة مهما اختلفت.
+
+```quiz
+إيه فايدة الـ trait؟
++ دالة واحدة تشتغل مع أنواع كتير طالما عندهم نفس القدرة :: صح.
+- بتخزّن بيانات :: ده شغل `struct`.
+```
+```task
+نفّذ `Describe` للـ `Car` بحيث يطبع `Car: Fiat`.
+--- start
+trait Describe {
+    fn describe(&self) -> String;
+}
+
+struct Car {
+    brand: String,
+}
+
+// اكتب impl هنا
+
+fn main() {
+    let c = Car { brand: "Fiat".to_string() };
+    println!("{}", c.describe());
+}
+--- solve
+trait Describe {
+    fn describe(&self) -> String;
+}
+
+struct Car {
+    brand: String,
+}
+
+impl Describe for Car {
+    fn describe(&self) -> String {
+        format!("Car: {}", self.brand)
+    }
+}
+
+fn main() {
+    let c = Car { brand: "Fiat".to_string() };
+    println!("{}", c.describe());
+}
+--- expect
+Car: Fiat
+--- need
+impl\s+Describe\s+for\s+Car :: اكتب `impl Describe for Car`.
+--- hint
+`impl Describe for Car { fn describe(&self) -> String { ... } }`
+استخدم `format!("Car: {}", self.brand)`.
+```
+=== generics | كود لأي نوع: generics | تكتب الدالة مرة وتشتغل مع كل الأنواع
+عندك دالة بتجيب الأكبر في `i32`. محتاجها لـ `f64` كمان؟ بدل ما تنسخها، سيب النوع **فراغ** اسمه `T`:
+```rust
+fn largest<T: PartialOrd + Copy>(items: &[T]) -> T {
+    let mut best = items[0];
+    for item in items {
+        if *item > best {
+            best = *item;
+        }
+    }
+    best
+}
+
+fn main() {
+    println!("{}", largest(&[3, 9, 2]));
+    println!("{}", largest(&[1.5, 0.3]));
+    println!("{}", largest(&['a', 'z', 'k']));
+}
+```
+- `<T>` يعني "فيه نوع هنسميه T، هنعرفه وقت النداء".
+- `T: PartialOrd + Copy` شرط: أي نوع، بس **لازم يتقارن ويتنسخ**. الشروط دي هي نفسها traits.
+- `&[T]` شريحة (slice): مرجع لمجموعة عناصر، بتقبل `Vec` و`array`.
+
+## من غير الشرط؟
+```bad E0369
+fn bigger<T>(a: T, b: T) -> T {
+    if a > b { a } else { b }
+}
+
+fn main() {
+    println!("{}", bigger(1, 2));
+}
+```
+المترجم مايعرفش إن كل نوع ممكن يتقارن، فلازم تقوله. زوّد `: PartialOrd` بعد `T` وجرّب.
+
+## struct بنوع مفتوح
+```rust
+#[derive(Debug)]
+struct Pair<T> {
+    left: T,
+    right: T,
+}
+
+impl<T> Pair<T> {
+    fn swap(self) -> Pair<T> {
+        Pair { left: self.right, right: self.left }
+    }
+}
+
+fn main() {
+    let p = Pair { left: 1, right: 2 };
+    println!("{:?}", p.swap());
+}
+```
+إنت استخدمت generics كتير قبل كده: `Vec<i32>` و`Option<String>` و`Result<i32, String>`.
+
+```quiz
+`fn show<T: Debug>(x: T)` تقبل إيه؟
+- أي نوع في الدنيا :: لأ، فيه شرط.
++ أي نوع بيعرف ينطبع بـ `{:?}` :: صح، ده معنى `Debug`.
+- نوع اسمه T بس :: الـ `T` مجرد رمز.
+```
+```task
+اكتب `last` ترجّع آخر عنصر في أي شريحة من نوع `T: Copy`.
+--- start
+// اكتب last هنا
+
+fn main() {
+    println!("{}", last(&[1, 2, 3]));
+    println!("{}", last(&['x', 'y']));
+}
+--- solve
+fn last<T: Copy>(items: &[T]) -> T {
+    items[items.len() - 1]
+}
+
+fn main() {
+    println!("{}", last(&[1, 2, 3]));
+    println!("{}", last(&['x', 'y']));
+}
+--- expect
+3
+y
+--- need
+fn\s+last\s*< :: خلّيها generic: `fn last<T: Copy>`.
+--- hint
+`fn last<T: Copy>(items: &[T]) -> T`
+آخر مكان هو `items.len() - 1`.
+```
+=== lifetimes | عمر المراجع: lifetimes | تفهم `'a` من غير خوف
+المرجع بيشاور على حاجة مملوكة لحد تاني. لو الحاجة اتمسحت والمرجع لسه موجود، هيبقى بيشاور على فراغ. Rust بتمنع ده:
+```bad E0597
+fn main() {
+    let r;
+    {
+        let x = 5;
+        r = &x;
+    } // x اتمسحت هنا
+    println!("{r}");
+}
+```
+الـ **lifetime** هو المدة اللي المرجع صالح فيها. وغالبًا المترجم بيحسبها لوحده وإنت مش حاسس.
+
+## إمتى لازم تكتبها؟
+لما دالة تاخد مرجعين وترجّع مرجع، المترجم بيسأل: "الراجع ده تبع أنهي واحد؟"
+```bad E0106
+fn longest(a: &str, b: &str) -> &str {
+    if a.len() > b.len() { a } else { b }
+}
+
+fn main() {
+    println!("{}", longest("tea", "coffee"));
+}
+```
+بنجاوبه بـ `'a`:
+```rust
+fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.len() > b.len() { a } else { b }
+}
+
+fn main() {
+    println!("{}", longest("tea", "coffee"));
+}
+```
+اقراها كده: "الناتج صالح طول ما `a` و`b` **الاتنين** صالحين". `'a` مجرد اسم، ومابتطوّلش عمر حاجة، هي **بتوصف** بس.
+
+## struct شايل مرجع
+```rust
+struct Quote<'a> {
+    text: &'a str,
+}
+
+fn main() {
+    let book = String::from("Be brave. Start now.");
+    let q = Quote { text: &book[0..9] };
+    println!("{}", q.text);
+}
+```
+> نصيحة للمبتدئ: لو struct اتعقّد بسبب lifetimes، خلّيه يمتلك `String` بدل `&str`. ده حل محترم جدًا، وتقدر تحسّنه بعدين.
+
+و`'static` اللي شفناها قبل كده معناها "صالح طول عمر البرنامج"، زي النصوص المكتوبة في الكود نفسه.
+
+```quiz
+`'a` بتعمل إيه؟
+- بتطوّل عمر المتغير :: لأ، مابتغيرش أي عمر.
++ بتوصف للمترجم العلاقة بين أعمار المراجع :: صح.
+- بتنسخ القيمة :: مفيش نسخ هنا.
+```
+```task
+صلّح الدالة بإضافة lifetime عشان تطبع `rust`.
+--- start
+fn pick(a: &str, b: &str, first: bool) -> &str {
+    if first { a } else { b }
+}
+
+fn main() {
+    println!("{}", pick("rust", "java", true));
+}
+--- solve
+fn pick<'a>(a: &'a str, b: &'a str, first: bool) -> &'a str {
+    if first { a } else { b }
+}
+
+fn main() {
+    println!("{}", pick("rust", "java", true));
+}
+--- expect
+rust
+--- need
+<'\w+> :: عرّف lifetime بعد اسم الدالة: `pick<'a>`.
+--- hint
+عرّفها الأول: `fn pick<'a>(...)`
+وحط `'a` بعد `&` في المدخلين والناتج.
+```
+=== testing | الاختبارات | تخلّي الكمبيوتر يراجع شغلك
+بدل ما تجرّب برنامجك بإيدك بعد كل تعديل، اكتب كود يجرّبه عنك:
+```test
+fn discount(price: i32, percent: i32) -> i32 {
+    price - price * percent / 100
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normal_discount() {
+        assert_eq!(discount(200, 10), 180);
+    }
+
+    #[test]
+    fn zero_discount() {
+        assert_eq!(discount(200, 0), 200);
+    }
+}
+```
+- `#[test]` بتقول إن الدالة دي اختبار.
+- `assert_eq!(a, b)` معناها "لازم يكونوا متساويين، وإلا الاختبار يفشل".
+- `assert!(x)` معناها "لازم يكون `true`".
+- `#[cfg(test)]` يعني الجزء ده للاختبار بس، ومش بيدخل في البرنامج النهائي.
+- `use super::*` بتجيب الدوال اللي بره المجموعة عشان تختبرها.
+
+على جهازك بتشغّلهم كلهم بأمر واحد:
+```cmd
+cargo test
+```
+جرّب تبوّظ الحساب فوق (غيّر `100` لـ `50`) وشغّل، وشوف الاختبار بيقولك إيه.
+
+## تختبر إيه؟
+- الحالة العادية.
+- الحدود: صفر، وقائمة فاضية، وآخر رقم.
+- الحالات اللي المفروض تفشل: `assert!(result.is_err());`
+
+```quiz
+إمتى تشغّل الاختبارات؟
+- مرة واحدة في الآخر :: ساعتها مش هتعرف أنهي تعديل كسر الكود.
++ بعد كل تعديل :: صح، هي سريعة وبتمسك الغلطة وهي لسه صغيرة.
+```
+```task
+الدالة فيها غلطة، والاختبار اللي في `main` بيكشفها. صلّح الدالة عشان يطبع `All good`.
+--- start
+fn is_leap(year: u32) -> bool {
+    year % 4 == 0
+}
+
+fn main() {
+    assert!(is_leap(2024));
+    assert!(!is_leap(2023));
+    assert!(!is_leap(1900)); // بيقبل القسمة على 100 ومش على 400
+    assert!(is_leap(2000));
+    println!("All good");
+}
+--- solve
+fn is_leap(year: u32) -> bool {
+    (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+}
+
+fn main() {
+    assert!(is_leap(2024));
+    assert!(!is_leap(2023));
+    assert!(!is_leap(1900)); // بيقبل القسمة على 100 ومش على 400
+    assert!(is_leap(2000));
+    println!("All good");
+}
+--- expect
+All good
+--- need
+assert!\(!is_leap\(1900\)\) :: سيب الاختبارات زي ما هي، وصلّح الدالة نفسها.
+--- hint
+السنة كبيسة لو بتقبل القسمة على 4 ومش على 100، أو بتقبل على 400.
+`(year % 4 == 0 && year % 100 != 0) || year % 400 == 0`
+```
+=== cargo | Cargo وتقسيم المشروع | تشتغل على جهازك زي المحترفين
+لحد دلوقتي كتبت في المتصفح. المشاريع الحقيقية بتتعمل بـ **Cargo**: مدير المشاريع اللي بينزل مع Rust. لو لسه ماثبّتش، ابدأ من [صفحة التجهيز](#setup).
+
+## مشروع جديد
+```cmd
+cargo new my_app
+cd my_app
+cargo run
+```
+الأمر الأول عمل فولدر فيه:
+- `Cargo.toml` بطاقة المشروع: اسمه والمكتبات اللي محتاجها.
+- `src/main.rs` الكود بتاعك.
+
+| الأمر | بيعمل إيه |
+| `cargo run` | يترجم ويشغّل |
+| `cargo check` | يراجع الأخطاء بس، وده الأسرع |
+| `cargo test` | يشغّل الاختبارات |
+| `cargo add rand` | ينزّل مكتبة اسمها rand |
+| `cargo fmt` | يظبط شكل الكود |
+| `cargo clippy` | يقترح كود أحسن |
+| `cargo build --release` | نسخة نهائية سريعة |
+
+## المكتبات: crates
+المكتبة اسمها **crate**، وكلهم على [crates.io](https://crates.io). أي مشكلة غالبًا حد حلّها ونشر الحل.
+
+## تقسيم الكود: mod
+لما الكود يكبر، قسّمه لوحدات. كل حاجة جوه الوحدة **خاصة** إلا لو كتبت `pub`:
+```rust
+mod math {
+    pub fn square(n: i32) -> i32 {
+        helper(n, n)
+    }
+
+    fn helper(a: i32, b: i32) -> i32 {
+        a * b
+    }
+}
+
+use math::square;
+
+fn main() {
+    println!("{}", square(6));
+    println!("{}", math::square(7));
+}
+```
+في مشروع حقيقي بتنقل محتوى `math` لملف اسمه `src/math.rs`، وفي `main.rs` تكتب `mod math;` بس.
+```bad E0603
+mod bank {
+    pub fn balance() -> i32 {
+        secret()
+    }
+
+    fn secret() -> i32 {
+        100
+    }
+}
+
+fn main() {
+    println!("{}", bank::balance());
+    println!("{}", bank::secret()); // خاصة
+}
+```
+```quiz
+عايز تتأكد بسرعة إن الكود سليم من غير ما تشغّله؟
++ `cargo check` :: صح، وهو أسرع لأنه مابيطلعش ملف تشغيل.
+- `cargo run` :: ده بيترجم ويشغّل.
+- `cargo build --release` :: ده أبطأ واحد، للنسخة النهائية.
+```
+```task
+خلّي `greet` متاحة من بره الوحدة عشان يطبع `Hi from module`.
+--- start
+mod tools {
+    fn greet() {
+        println!("Hi from module");
+    }
+}
+
+fn main() {
+    tools::greet();
+}
+--- solve
+mod tools {
+    pub fn greet() {
+        println!("Hi from module");
+    }
+}
+
+fn main() {
+    tools::greet();
+}
+--- expect
+Hi from module
+--- need
+pub\s+fn\s+greet :: الدالة محتاجة `pub`.
+--- hint
+كلمة واحدة قبل `fn`.
+```
+== مشاريع حقيقية | تجمع كل اللي اتعلمته في برامج كاملة
+=== input | تاخد كلام من المستخدم | تعمل برنامج بيرد عليك
+البرامج دي بتستنى حد يكتب، فلازم تشغّلها **على جهازك** بـ `cargo run`. زرار التشغيل هنا مابيستقبلش كتابة.
+```local
+use std::io;
+
+fn main() {
+    println!("What is your name?");
+
+    let mut name = String::new();
+    io::stdin().read_line(&mut name).expect("failed to read");
+    let name = name.trim();
+
+    println!("Nice to meet you, {name}!");
+}
+```
+كل سطر هنا إنت عارفه:
+- `String::new()` كراسة فاضية.
+- `read_line(&mut name)` بنسلّفها الكراسة **تكتب فيها**. دي `&mut` اللي اتعلمتها.
+- `.expect("...")` زي `unwrap`، بس برسالة لو فشل.
+- `.trim()` بتشيل الـ Enter اللي المستخدم داسه.
+
+## تاخد رقم وتعيد السؤال لو غلط
+```local
+use std::io;
+
+fn ask_number(question: &str) -> i32 {
+    loop {
+        println!("{question}");
+        let mut line = String::new();
+        io::stdin().read_line(&mut line).expect("failed to read");
+        match line.trim().parse() {
+            Ok(n) => return n,
+            Err(_) => println!("Please type a number."),
+        }
+    }
+}
+
+fn main() {
+    let a = ask_number("First number:");
+    let b = ask_number("Second number:");
+    println!("Sum = {}", a + b);
+}
+```
+الدالة دي هتستخدمها في كل برنامج تعمله. احتفظ بيها.
+
+## الجزء اللي يتجرّب هنا
+سر المحترفين: افصل **التفكير** عن **الكتابة والقراءة**. الدالة اللي بتاخد نص وترجّع نتيجة، ينفع تجرّبها من غير ما حد يكتب حاجة.
+```quiz
+ليه بنستخدم `.trim()` بعد `read_line`؟
++ عشان السطر بييجي ومعاه الـ Enter في آخره :: صح، ومن غيرها `parse` هتفشل.
+- عشان نحوّله لرقم :: دي `parse`.
+```
+```task
+اكتب `parse_command`: بتاخد نص زي `"add 5"` وترجّع الرقم جوه `Some`، أو `None` لو الشكل غلط.
+--- start
+fn parse_command(line: &str) -> Option<i32> {
+    // اشتغل هنا
+    None
+}
+
+fn main() {
+    println!("{:?}", parse_command("add 5"));
+    println!("{:?}", parse_command("add x"));
+    println!("{:?}", parse_command("hello"));
+}
+--- solve
+fn parse_command(line: &str) -> Option<i32> {
+    let number = line.strip_prefix("add ")?;
+    number.trim().parse().ok()
+}
+
+fn main() {
+    println!("{:?}", parse_command("add 5"));
+    println!("{:?}", parse_command("add x"));
+    println!("{:?}", parse_command("hello"));
+}
+--- expect
+Some(5)
+None
+None
+--- need
+parse(::<\w+>)?\(\)|parse:: :: استخدم `parse` للتحويل.
+--- hint
+`line.strip_prefix("add ")` بترجّع `Option` فيه الباقي بعد `add `.
+`.parse().ok()` بتحوّل `Result` لـ `Option`.
+```
+=== guess-game | مشروع 1: خمّن الرقم | تعمل لعبة كاملة على جهازك
+الكمبيوتر بيختار رقم من 1 لـ 100، وإنت تخمن، وهو يقولك أعلى ولا أقل.
+
+## فكّر قبل ما تكتب
+- اختار رقم سري.
+- كرّر: خد تخمين، وقارنه.
+- لو صح، اخرج من الـ loop.
+
+## قلب اللعبة (جرّبه هنا)
+الخطوة دي مش محتاجة كتابة، فبنجرّبها بتخمينات جاهزة:
+```rust
+use std::cmp::Ordering;
+
+fn hint(guess: i32, secret: i32) -> &'static str {
+    match guess.cmp(&secret) {
+        Ordering::Less => "Too small",
+        Ordering::Greater => "Too big",
+        Ordering::Equal => "You win!",
+    }
+}
+
+fn main() {
+    let secret = 37;
+    for guess in [50, 25, 37] {
+        println!("{guess}: {}", hint(guess, secret));
+    }
+}
+```
+`cmp` بتقارن وترجّع `Ordering`، وده `enum` بتلات حالات. وعشان `match` لازم تغطيهم كلهم، مستحيل تنسى حالة.
+
+## اللعبة كاملة على جهازك
+```cmd
+cargo new guess_game
+cd guess_game
+cargo add rand
+```
+افتح `src/main.rs` وحط فيه:
+```local rand
+use std::cmp::Ordering;
+use std::io;
+
+fn main() {
+    let secret = rand::random_range(1..=100);
+    let mut tries = 0;
+    println!("Guess a number from 1 to 100");
+
+    loop {
+        let mut line = String::new();
+        io::stdin().read_line(&mut line).expect("failed to read");
+        let guess: i32 = match line.trim().parse() {
+            Ok(n) => n,
+            Err(_) => {
+                println!("Numbers only");
+                continue;
+            }
+        };
+        tries += 1;
+
+        match guess.cmp(&secret) {
+            Ordering::Less => println!("Too small"),
+            Ordering::Greater => println!("Too big"),
+            Ordering::Equal => {
+                println!("You win in {tries} tries!");
+                break;
+            }
+        }
+    }
+}
+```
+وبعدين:
+```cmd
+cargo run
+```
+## طوّرها
+- حدد عدد محاولات 7، ولو خلصوا اطبع الرقم السري.
+- اسأل "تلعب تاني؟" في الآخر.
+
+```task
+زوّد عداد: لف على التخمينات، ولما توصل للصح اطبع `Win in 3` واخرج من الـ loop.
+--- start
+fn main() {
+    let secret = 37;
+    let guesses = [50, 25, 37, 90];
+    let mut tries = 0;
+
+}
+--- solve
+fn main() {
+    let secret = 37;
+    let guesses = [50, 25, 37, 90];
+    let mut tries = 0;
+    for g in guesses {
+        tries += 1;
+        if g == secret {
+            println!("Win in {tries}");
+            break;
+        }
+    }
+}
+--- expect
+Win in 3
+--- need
+break :: اخرج من الـ loop بـ `break` لما تكسب.
+--- hint
+زوّد `tries` في أول كل لفة.
+`if g == secret { println!(...); break; }`
+```
+=== todo-app | مشروع 2: قائمة مهام بتتحفظ | تبني برنامج ليه بيانات وملف
+هنبني برنامج بيضيف مهام، ويعلّم على اللي خلص، ويحفظ في ملف.
+
+## الخطوة 1: البيانات والأفعال
+```rust
+struct Task {
+    title: String,
+    done: bool,
+}
+
+struct TodoList {
+    tasks: Vec<Task>,
+}
+
+impl TodoList {
+    fn new() -> Self {
+        TodoList { tasks: Vec::new() }
+    }
+
+    fn add(&mut self, title: &str) {
+        self.tasks.push(Task { title: title.to_string(), done: false });
+    }
+
+    fn finish(&mut self, number: usize) -> Result<(), String> {
+        let index = number.checked_sub(1).ok_or("numbers start from 1")?;
+        let task = self.tasks.get_mut(index).ok_or("no such task")?;
+        task.done = true;
+        Ok(())
+    }
+
+    fn show(&self) {
+        for (i, t) in self.tasks.iter().enumerate() {
+            let mark = if t.done { "x" } else { " " };
+            println!("{}. [{mark}] {}", i + 1, t.title);
+        }
+    }
+}
+
+fn main() {
+    let mut list = TodoList::new();
+    list.add("Learn ownership");
+    list.add("Build an app");
+    if let Err(e) = list.finish(1) {
+        println!("Error: {e}");
+    }
+    if let Err(e) = list.finish(9) {
+        println!("Error: {e}");
+    }
+    list.show();
+}
+```
+جديد عليك هنا:
+- `Self` اختصار لاسم النوع نفسه (`TodoList`).
+- `()` يعني "مفيش قيمة". فـ `Result<(), String>` معناها "نجح وخلاص، أو فشل والسبب كذا".
+- `enumerate()` بتديك رقم المكان مع العنصر.
+- `get_mut` زي `get` بس تسمح بالتعديل.
+- `ok_or("...")` بتحوّل `Option` لـ `Result`.
+- `checked_sub(1)` بتطرح بأمان: لو الرقم صفر بترجّع `None` بدل ما البرنامج يقع.
+
+## الخطوة 2: الحفظ في ملف
+كل مهمة هتبقى سطر: `1;Learn` يعني خلصت، و`0;Build` يعني لسه.
+```rust
+fn to_line(title: &str, done: bool) -> String {
+    format!("{};{}", if done { 1 } else { 0 }, title)
+}
+
+fn from_line(line: &str) -> Option<(String, bool)> {
+    let (flag, title) = line.split_once(';')?;
+    Some((title.to_string(), flag == "1"))
+}
+
+fn main() {
+    let line = to_line("Learn", true);
+    println!("{line}");
+    println!("{:?}", from_line(&line));
+    println!("{:?}", from_line("broken"));
+}
+```
+## الخطوة 3: البرنامج كامل على جهازك
+```local
+use std::fs;
+use std::io;
+
+const FILE: &str = "tasks.txt";
+
+struct Task {
+    title: String,
+    done: bool,
+}
+
+fn load() -> Vec<Task> {
+    // لو الملف مش موجود، ابدأ بنص فاضي
+    let text = fs::read_to_string(FILE).unwrap_or_default();
+    text.lines()
+        .filter_map(|line| line.split_once(';'))
+        .map(|(flag, title)| Task { title: title.to_string(), done: flag == "1" })
+        .collect()
+}
+
+fn save(tasks: &[Task]) -> io::Result<()> {
+    let lines: Vec<String> = tasks
+        .iter()
+        .map(|t| format!("{};{}", if t.done { 1 } else { 0 }, t.title))
+        .collect();
+    fs::write(FILE, lines.join("\n"))
+}
+
+fn main() -> io::Result<()> {
+    let mut tasks = load();
+    println!("Commands: add <title>, done <number>, list, quit");
+
+    loop {
+        let mut line = String::new();
+        if io::stdin().read_line(&mut line)? == 0 {
+            break; // مفيش كتابة تاني
+        }
+        let line = line.trim();
+        let (command, rest) = line.split_once(' ').unwrap_or((line, ""));
+
+        match command {
+            "add" if !rest.is_empty() => {
+                tasks.push(Task { title: rest.to_string(), done: false });
+                save(&tasks)?;
+                println!("Added");
+            }
+            "done" => {
+                let index = rest.parse::<usize>().ok().and_then(|n| n.checked_sub(1));
+                match index.and_then(|i| tasks.get_mut(i)) {
+                    Some(task) => {
+                        task.done = true;
+                        save(&tasks)?;
+                        println!("Done");
+                    }
+                    None => println!("No such task"),
+                }
+            }
+            "list" => {
+                for (i, t) in tasks.iter().enumerate() {
+                    println!("{}. [{}] {}", i + 1, if t.done { "x" } else { " " }, t.title);
+                }
+            }
+            "quit" => break,
+            _ => println!("Unknown command"),
+        }
+    }
+    Ok(())
+}
+```
+اقفل البرنامج وافتحه تاني، هتلاقي مهامك موجودة.
+
+## طوّره
+- أمر `remove <number>` يمسح مهمة.
+- أمر `left` يقولك فاضل كام مهمة.
+
+```task
+زوّد method اسمها `left` ترجّع عدد المهام اللي لسه ماخلصتش. الناتج `Left: 2`.
+--- start
+struct Task {
+    done: bool,
+}
+
+struct TodoList {
+    tasks: Vec<Task>,
+}
+
+impl TodoList {
+    // اكتب left هنا
+}
+
+fn main() {
+    let list = TodoList {
+        tasks: vec![Task { done: true }, Task { done: false }, Task { done: false }],
+    };
+    println!("Left: {}", list.left());
+}
+--- solve
+struct Task {
+    done: bool,
+}
+
+struct TodoList {
+    tasks: Vec<Task>,
+}
+
+impl TodoList {
+    fn left(&self) -> usize {
+        self.tasks.iter().filter(|t| !t.done).count()
+    }
+}
+
+fn main() {
+    let list = TodoList {
+        tasks: vec![Task { done: true }, Task { done: false }, Task { done: false }],
+    };
+    println!("Left: {}", list.left());
+}
+--- expect
+Left: 2
+--- need
+fn\s+left\s*\(\s*&self :: `left` بتقرا بس، فمدخلها `&self`.
+--- hint
+`fn left(&self) -> usize`
+`self.tasks.iter().filter(|t| !t.done).count()`
+```
+=== expenses | مشروع 3: متابع المصاريف | مشروع التخرج، بتكتب أغلبه بنفسك
+المرة دي هتاخد المواصفات وتكتب إنت. هتستخدم `struct` و`enum` و`match` و`HashMap` و`Result` مع بعض.
+
+## المواصفات
+- كل مصروف له نوع: أكل أو مواصلات أو ترفيه، ومبلغ.
+- ماينفعش المبلغ يبقى صفر أو أقل.
+- البرنامج يطلع المجموع الكلي، والمجموع لكل نوع.
+
+## مثال على مفتاح من نوع enum
+عشان `enum` ينفع مفتاح في `HashMap`، محتاج يتقارن ويتحوّل لرقم بحث، وده بسطر `derive`:
+```rust
+use std::collections::HashMap;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum Category {
+    Food,
+    Fun,
+}
+
+fn main() {
+    let mut totals: HashMap<Category, i32> = HashMap::new();
+    *totals.entry(Category::Food).or_insert(0) += 30;
+    *totals.entry(Category::Food).or_insert(0) += 20;
+    println!("{:?}", totals.get(&Category::Food));
+    println!("{:?}", totals.get(&Category::Fun));
+}
+```
+## دورك
+امشي بالترتيب: `add` الأول، شغّل، وبعدين `total`، شغّل، وبعدين `by_category`. متكتبش كله مرة واحدة.
+```task
+كمّل التلات methods. متغيّرش `main`.
+--- start
+use std::collections::HashMap;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum Category {
+    Food,
+    Transport,
+    Fun,
+}
+
+struct Expense {
+    category: Category,
+    amount: i32,
+}
+
+struct Tracker {
+    expenses: Vec<Expense>,
+}
+
+impl Tracker {
+    // لو المبلغ صفر أو أقل رجّع Err("bad amount")
+    fn add(&mut self, category: Category, amount: i32) -> Result<(), String> {
+        Ok(())
+    }
+
+    fn total(&self) -> i32 {
+        0
+    }
+
+    fn by_category(&self) -> HashMap<Category, i32> {
+        HashMap::new()
+    }
+}
+
+fn main() {
+    let mut t = Tracker { expenses: Vec::new() };
+    for (c, a) in [
+        (Category::Food, 50),
+        (Category::Transport, 15),
+        (Category::Food, 30),
+        (Category::Fun, -5),
+    ] {
+        if let Err(e) = t.add(c, a) {
+            println!("Error: {e}");
+        }
+    }
+    println!("Total: {}", t.total());
+    let sums = t.by_category();
+    println!("Food: {:?}", sums.get(&Category::Food));
+    println!("Transport: {:?}", sums.get(&Category::Transport));
+    println!("Fun: {:?}", sums.get(&Category::Fun));
+}
+--- solve
+use std::collections::HashMap;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum Category {
+    Food,
+    Transport,
+    Fun,
+}
+
+struct Expense {
+    category: Category,
+    amount: i32,
+}
+
+struct Tracker {
+    expenses: Vec<Expense>,
+}
+
+impl Tracker {
+    fn add(&mut self, category: Category, amount: i32) -> Result<(), String> {
+        if amount <= 0 {
+            return Err("bad amount".to_string());
+        }
+        self.expenses.push(Expense { category, amount });
+        Ok(())
+    }
+
+    fn total(&self) -> i32 {
+        self.expenses.iter().map(|e| e.amount).sum()
+    }
+
+    fn by_category(&self) -> HashMap<Category, i32> {
+        let mut sums = HashMap::new();
+        for e in &self.expenses {
+            *sums.entry(e.category).or_insert(0) += e.amount;
+        }
+        sums
+    }
+}
+
+fn main() {
+    let mut t = Tracker { expenses: Vec::new() };
+    for (c, a) in [
+        (Category::Food, 50),
+        (Category::Transport, 15),
+        (Category::Food, 30),
+        (Category::Fun, -5),
+    ] {
+        if let Err(e) = t.add(c, a) {
+            println!("Error: {e}");
+        }
+    }
+    println!("Total: {}", t.total());
+    let sums = t.by_category();
+    println!("Food: {:?}", sums.get(&Category::Food));
+    println!("Transport: {:?}", sums.get(&Category::Transport));
+    println!("Fun: {:?}", sums.get(&Category::Fun));
+}
+--- expect
+Error: bad amount
+Total: 95
+Food: Some(80)
+Transport: Some(15)
+Fun: None
+--- need
+entry\(|insert\( :: في `by_category` اجمع جوه `HashMap`.
+--- hint
+`add`: لو `amount <= 0` رجّع `Err`، غير كده `self.expenses.push(...)` وبعدها `Ok(())`.
+`total`: استخدم `iter().map(|e| e.amount).sum()`.
+`by_category`: لف على `&self.expenses` واستخدم `*sums.entry(e.category).or_insert(0) += e.amount;`
+```
+## بعد الكورس
+لو وصلت هنا وحليت بنفسك، إنت بقيت بتكتب Rust. الخطوة الجاية تختار طريق:
+
+| عايز تعمل | اتعلّم | بعده |
+| مواقع و APIs | async و Tokio | Axum و SQLx |
+| أدوات تيرمنال | مكتبة clap | serde للملفات |
+| برامج ديسكتوب | Tauri | أساسيات HTML و CSS |
+| ألعاب | Bevy | أساسيات الفيزيا والرسم |
+
+ومصدرين تكمّل بيهم: [كتاب Rust الرسمي](https://doc.rust-lang.org/book/) للتعمق، و[Rustlings](https://rustlings.rust-lang.org/) لتمارين أكتر.
+</script>
+<script type="text/plain" id="extra-src">
+== صفحات
+=== setup | جهّز جهازك | الخطوات دي لـ Windows، ومرة واحدة بس
+تقدر تبدأ الدروس من غير ما تثبّت حاجة، لأن الكود بيشتغل من الصفحة. التثبيت هتحتاجه للمشاريع.
+
+## 1. ثبّت Rust
+افتح PowerShell والصق:
+```cmd
+winget install Rustlang.Rustup
+```
+لو طلب Visual Studio C++ Build Tools وافق، لأن Rust محتاجاه على Windows عشان يطلع ملف التشغيل. بعدها **اقفل PowerShell وافتحه تاني**.
+
+## 2. اتأكد إنه اشتغل
+```cmd
+rustc --version
+cargo --version
+```
+لو ظهر رقم إصدار لكل واحد، يبقى تمام.
+
+## 3. ثبّت محرر الكود
+نزّل [VS Code](https://code.visualstudio.com)، ومن تبويب Extensions ثبّت **rust-analyzer**. دي بتوريك الأخطاء وإنت بتكتب، وبتكمّلك الأسماء.
+
+## 4. أول مشروع
+```cmd
+cargo new hello
+cd hello
+code .
+cargo run
+```
+`code .` بتفتح الفولدر في VS Code. لو ظهر `Hello, world!` يبقى جهازك جاهز.
+
+## لو حصلت مشكلة
+| الرسالة | السبب | الحل |
+| `No available upgrade found` | Rust متثبت أصلًا | كمّل على الخطوة 2 |
+| `cargo is not recognized` | PowerShell لسه مش شايف البرنامج | اقفله وافتحه، ولو فضلت أعد تشغيل الجهاز |
+| `linker link.exe not found` | أدوات C++ ناقصة | ثبّت Build Tools for Visual Studio، واختار Desktop development with C++ |
+| `could not find Cargo.toml` | إنت بره فولدر المشروع | ادخله بـ `cd` واسم الفولدر |
+| `code is not recognized` | أمر VS Code مش متسجل | افتح الفولدر من جوه VS Code بـ File ثم Open Folder |
+
+## تذاكر إزاي؟
+- **اكتب الكود بإيدك**، ماتنسخوش. الإيد بتفهم قبل الدماغ.
+- غيّر حاجة في كل مثال قبل ما تشغّله، وخمّن الناتج.
+- ساعة كل يوم أحسن من سبع ساعات يوم الجمعة.
+- لو علقت في تمرين أكتر من 20 دقيقة، خد تلميح. ده مش غش.
+- وحدة الملكية هتحتاج تعدّي عليها مرتين. ده طبيعي مع أي حد.
+=== cheatsheet | الملخص | كل الصيغ في مكان واحد، ارجعلها وإنت بتكتب
+## المتغيرات والطباعة
+```show
+let x = 5;                // ثابت
+let mut y = 1.5;          // بيتغير
+y += 1.0;
+const MAX: u32 = 100;     // ثابت للبرنامج كله
+println!("{x} {} {MAX}", y);
+println!("{:?} {:.2}", vec![1, 2], 3.14159);
+```
+## القرارات والتكرار
+```show
+let n = 7;
+if n > 5 && n < 10 { println!("in"); } else { println!("out"); }
+let label = if n % 2 == 0 { "even" } else { "odd" };
+for i in 0..3 { println!("{i} {label}"); }
+let mut k = 3;
+while k > 0 { k -= 1; }
+loop { break; }
+```
+## الدوال والملكية
+```show
+fn read(s: &str) -> usize { s.len() }      // بتقرا
+fn edit(s: &mut String) { s.push('!'); }   // بتعدّل
+fn take(s: String) -> String { s }         // بتاخد
+let mut s = String::from("hi");
+edit(&mut s);
+println!("{}", read(&s));
+let t = take(s);                           // s راحت
+println!("{t}");
+```
+## Vec و HashMap
+```show
+use std::collections::HashMap;
+let mut v = vec![3, 1, 2];
+v.push(4);
+v.sort();
+for x in &v { println!("{x}"); }
+let mut m = HashMap::new();
+m.insert("a", 1);
+*m.entry("a").or_insert(0) += 1;
+if let Some(n) = m.get("a") { println!("{n}"); }
+```
+## struct و enum
+```show
+#[derive(Debug, Clone, PartialEq)]
+enum State { On, Off, Level(u8) }
+#[derive(Debug)]
+struct Lamp { state: State }
+impl Lamp {
+    fn new() -> Self { Lamp { state: State::Off } }
+    fn set(&mut self, s: State) { self.state = s; }
+}
+let mut lamp = Lamp::new();
+lamp.set(State::Level(3));
+match &lamp.state {
+    State::On => println!("on"),
+    State::Off => println!("off"),
+    State::Level(n) => println!("level {n}"),
+}
+```
+## Option و Result
+```show
+fn parse(s: &str) -> Result<i32, std::num::ParseIntError> {
+    let n: i32 = s.parse()?;               // فشل؟ ارجع فورًا
+    Ok(n * 2)
+}
+let good = parse("4").unwrap_or(0);        // قيمة بديلة
+match parse("x") {
+    Ok(n) => println!("{n}"),
+    Err(e) => println!("{e} {good}"),
+}
+```
+## iterators
+```show
+let nums = vec![1, 2, 3, 4];
+let big: Vec<i32> = nums.iter().filter(|n| **n > 2).map(|n| n * 10).collect();
+let sum: i32 = nums.iter().sum();
+for (i, n) in nums.iter().enumerate() { println!("{i}: {n}"); }
+println!("{big:?} {sum}");
+```
+</script>
+<script type="text/plain" id="errors-src">
+E0382 | بتستخدم قيمة اتنقلت ملكيتها | استلف بـ `&` بدل ما تنقل، أو اعمل نسخة بـ `.clone()`. | ownership
+E0384 | بتغيّر متغير مش `mut` | اكتب `let mut` وإنت بتعرّفه. | variables
+E0308 | النوع المطلوب غير اللي بعته | قارن `expected` و`found` في الرسالة. لو في آخر دالة، غالبًا فيه `;` زيادة. | types
+E0502 | فيه حد بيقرا وإنت بتحاول تعدّل | خلّص استخدام المرجع القديم الأول، وبعدين عدّل. | mut-borrowing
+E0499 | اتنين `&mut` على نفس الحاجة في نفس الوقت | خلّي واحد يخلص قبل ما التاني يبدأ. | mut-borrowing
+E0596 | بتعدّل عن طريق حاجة مش مسموح لها تعدّل | محتاج `mut` عند المالك، و`&mut` بدل `&`. | mut-borrowing
+E0597 | المرجع عايش أكتر من القيمة اللي بيشاور عليها | عرّف القيمة بره القوسين عشان تعيش مدة أطول. | lifetimes
+E0505 | بتنقل ملكية حاجة وهي متسلّفة | استنى السلف يخلص، أو انسخ القيمة. | borrowing
+E0506 | بتغيّر قيمة وفيه مرجع عليها لسه شغال | استخدم المرجع الأول وبعدين غيّر. | mut-borrowing
+E0507 | بتحاول تاخد ملكية حاجة من ورا مرجع | استخدم `&` أو `.clone()`. | borrowing
+E0515 | بترجّع مرجع لحاجة اتعملت جوه الدالة وهتتمسح | رجّع القيمة نفسها، زي `String` بدل `&str`. | lifetimes
+E0106 | محتاج lifetime، المترجم مش عارف الناتج تبع مين | زوّد `'a` للمدخلات والناتج، أو رجّع `String`. | lifetimes
+E0277 | النوع ده مالوش القدرة المطلوبة (trait) | لو في الطباعة، جرّب `{:?}` و`#[derive(Debug)]`. لو في الحساب، وحّد الأنواع بـ `as`. | traits
+E0369 | العملية دي مش متاحة للنوع ده | لو `Option` افتحه الأول. لو generic زوّد شرط زي `PartialOrd`. | generics
+E0004 | `match` ناسي حالة | زوّد الحالة الناقصة المكتوبة في الرسالة، أو `_`. | enums
+E0425 | الاسم ده مش موجود هنا | راجع الإملاء، واتأكد إنه متعرّف قبل السطر ده وجوه نفس القوسين. | variables
+E0412 | اسم النوع ده مش معروف | راجع الإملاء والحرف الكبير، أو زوّد `use`. | structs
+E0432 | سطر `use` بيشاور على حاجة مش موجودة | راجع المسار، ولو مكتبة ضيفها بـ `cargo add`. | cargo
+E0433 | المترجم مش لاقي الوحدة أو النوع | غالبًا ناقص `use`، زي `use std::collections::HashMap;`. | hashmap
+E0599 | النوع ده مالوش method بالاسم ده | راجع الإملاء، أو ممكن تكون القيمة جوه `Option` ومحتاجة تتفتح. | methods
+E0603 | الحاجة دي خاصة جوه الوحدة | زوّد `pub` قبلها. | cargo
+E0061 | عدد المدخلات غلط | عدّ المدخلات في تعريف الدالة وابعت زيهم. | functions
+E0063 | نسيت خانة وإنت بتعمل struct | اكتب كل الخانات المذكورة في الرسالة. | structs
+E0560 | كتبت خانة مش موجودة في الـ struct | راجع اسم الخانة في التصميم. | structs
+E0609 | مفيش خانة بالاسم ده | راجع الإملاء، أو افتح الـ `Option` الأول. | structs
+E0282 | المترجم مش قادر يستنتج النوع | اكتبه بنفسك: `let v: Vec<i32> = ...`. | types
+E0283 | فيه أكتر من نوع ينفع، والمترجم محتار | اكتب النوع بنفسك جنب اسم المتغير. | types
+E0614 | بتستخدم `*` على حاجة مش مرجع | شيل النجمة. | mut-borrowing
+E0600 | الرمز ده مش متاح للنوع ده | راجع نوع القيمة، `!` مثلًا للـ `bool`. | types
+E0765 | نسيت تقفل علامة التنصيص | زوّد `"` في آخر النص. | first-program
+E0601 | مفيش دالة `main` | كل برنامج محتاج `fn main() { }`. | first-program
+</script>
+<script type="text/plain" id="terms-src">
+compiler | كومبايلر | المترجم: بيراجع الكود ويحوّله لبرنامج يشتغل
+variable | فاريبل | متغير: اسم لقيمة متخزنة
+mutable | ميوتبل | قابل للتغيير، وفي الكود `mut`
+type | تايب | نوع القيمة: رقم، نص، صح وغلط
+function | فانكشن | دالة: أوامر ليها اسم بتناديها
+argument | أرجيومنت | القيمة اللي بتبعتها للدالة
+return | ريتيرن | ترجيع ناتج من الدالة
+scope | سكوب | المنطقة بين القوسين اللي المتغير عايش فيها
+loop | لووب | تكرار
+string | سترينج | نص
+stack | ستاك | ذاكرة سريعة للقيم اللي حجمها ثابت
+heap | هيب | ذاكرة واسعة للقيم اللي حجمها بيتغير
+ownership | أونرشيب | الملكية: كل قيمة ليها مالك واحد
+move | موف | نقل الملكية من متغير لمتغير
+borrow | بورو | استلاف: استخدام القيمة من غير امتلاكها
+reference | ريفرنس | مرجع: إشارة لقيمة، وعلامته `&`
+clone | كلون | نسخة كاملة مستقلة
+struct | ستركت | هيكل بيجمع كام خانة مع بعض
+field | فيلد | خانة جوه الـ struct
+method | ميثود | دالة تبع نوع معين، بتتنادى بالنقطة
+enum | إينم | نوع قيمته واحدة من كام احتمال
+pattern matching | باترن ماتشينج | فحص شكل القيمة والتصرف على أساسه، بـ `match`
+Option | أوبشن | يا فيه قيمة `Some` يا مفيش `None`
+Result | ريزلت | يا نجح `Ok` يا فشل `Err`
+panic | بانيك | توقف مفاجئ للبرنامج بسبب غلطة
+macro | ماكرو | أمر بيكتب كود عنك، وبينتهي بـ `!` زي `println!`
+vector | فيكتور | قائمة بتكبر وتصغر، `Vec`
+iterator | إيتريتور | حاجة بتدّيك العناصر واحد ورا التاني
+closure | كلوچر | دالة صغيرة من غير اسم، زي `|x| x + 1`
+trait | تريت | قدرة مشتركة بتنفذها أنواع مختلفة
+generic | چينيريك | كود بيشتغل مع أي نوع
+lifetime | لايف تايم | المدة اللي المرجع صالح فيها
+slice | سلايس | شريحة: مرجع لجزء من قائمة أو نص
+crate | كريت | مكتبة أو برنامج Rust
+module | موديول | وحدة بتجمع كود مرتبط
+Cargo | كارجو | مدير مشاريع Rust ومكتباته
+</script>
+<script>
+// بيحوّل نص الدروس لبيانات
+function parseCourse(src) {
+  const units = [], lessons = [];
+  let lesson = null;
+  const lines = src.replace(/\r/g, '').split('\n');
+  const isBlockStart = l => /^(```|## |- |> |\| |==)/.test(l) || !l.trim();
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (l.startsWith('=== ')) {
+      const [slug, title, goal] = l.slice(4).split(' | ');
+      lesson = { slug, title, goal, blocks: [], unit: units.length - 1 };
+      lessons.push(lesson);
+      units[units.length - 1].lessons.push(lesson);
+    } else if (l.startsWith('== ')) {
+      const [title, desc] = l.slice(3).split(' | ');
+      units.push({ title, desc, lessons: [] });
+    } else if (l.startsWith('```')) {
+      const [kind, arg] = l.slice(3).trim().split(/\s+/);
+      const body = [];
+      while (lines[++i] !== '```') {
+        if (i >= lines.length) throw new Error('unclosed block in ' + lesson.slug);
+        body.push(lines[i]);
+      }
+      lesson.blocks.push(parseFence(kind, arg, body));
+    } else if (l.startsWith('## ')) {
+      lesson.blocks.push({ t: 'h', text: l.slice(3) });
+    } else if (l.startsWith('- ')) {
+      const items = [l.slice(2)];
+      while (lines[i + 1] && lines[i + 1].startsWith('- ')) items.push(lines[++i].slice(2));
+      lesson.blocks.push({ t: 'ul', items });
+    } else if (l.startsWith('> ')) {
+      lesson.blocks.push({ t: 'note', text: l.slice(2) });
+    } else if (l.startsWith('| ')) {
+      const rows = [l];
+      while (lines[i + 1] && lines[i + 1].startsWith('| ')) rows.push(lines[++i]);
+      lesson.blocks.push({ t: 'table', rows: rows.map(r => r.slice(2).replace(/\s*\|\s*$/, '').split(' | ')) });
+    } else if (l.trim()) {
+      let text = l;
+      while (i + 1 < lines.length && !isBlockStart(lines[i + 1])) text += ' ' + lines[++i];
+      lesson.blocks.push({ t: 'p', text });
+    }
+  }
+  return { units, lessons };
+}
+
+function parseFence(kind, arg, body) {
+  const code = body.join('\n');
+  if (kind === 'quiz') {
+    return { t: 'quiz', q: body[0], opts: body.slice(1).map(o => {
+      const [text, why] = o.slice(2).split(' :: ');
+      return { ok: o[0] === '+', text, why };
+    }) };
+  }
+  if (kind === 'task') {
+    const task = { t: 'task', need: [], hints: [] };
+    let key = 'desc', buf = {};
+    for (const l of body) {
+      const m = l.match(/^--- (\w+)$/);
+      if (m) key = m[1]; else (buf[key] = buf[key] || []).push(l);
+    }
+    task.desc = buf.desc.join(' ');
+    task.start = buf.start.join('\n');
+    task.solve = buf.solve.join('\n');
+    task.expect = buf.expect.join('\n');
+    task.need = (buf.need || []).map(n => { const [re, msg] = n.split(' :: '); return { re, msg }; });
+    task.hints = buf.hint || [];
+    return task;
+  }
+  if (kind === 'step') {
+    const cut = body.indexOf('---');
+    const steps = body.slice(cut + 1).map(l => {
+      const [line, note, vars, out] = l.split('|').map(s => s.trim());
+      return { line: +line, note, out: out || '', vars: (vars || '').split(' ; ').filter(Boolean).map(v => {
+        const m = v.match(/^(\w+) =\s*(.*?)\s*(?:#(\w+))?$/);
+        if (!m) throw new Error('bad var: ' + v);
+        return { name: m[1], val: m[2], flag: m[3] || '' };
+      }) };
+    });
+    return { t: 'step', code: body.slice(0, cut).join('\n'), steps };
+  }
+  return { t: 'code', kind, arg, code };
+}
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const raw = id => document.getElementById(id).textContent.trim();
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// العناوين: بيحافظ على اتجاه الرموز زي &str وسط العربي
+const head = s => s.split(/(&\w*)/).map((x, i) => i % 2 ? `<bdi dir="ltr">${esc(x)}</bdi>` : esc(x)).join('');
+const rows = id => raw(id).split('\n').map(l => l.trim().split(' | '));
+
+const course = parseCourse(raw('course-src'));
+const pages = Object.fromEntries(parseCourse(raw('extra-src')).lessons.map(p => [p.slug, p]));
+const errors = Object.fromEntries(rows('errors-src').map(([id, what, fix, see]) => [id, { what, fix, see }]));
+const terms = rows('terms-src');
+const bySlug = Object.fromEntries(course.lessons.map(l => [l.slug, l]));
+
+/* ---------- حفظ التقدم في المتصفح ---------- */
+const KEY = 'rust-course';
+let state = { done: {}, draft: {}, last: '' };
+try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+const doneCount = () => course.lessons.filter(l => state.done[l.slug]).length;
+
+/* ---------- نص وكود ---------- */
+// كود بين علامتي ` وروابط وخط تقيل
+function md(text) {
+  return text.split(/(`[^`]+`)/).map(part => part.length > 1 && part[0] === '`'
+    ? `<code>${esc(part.slice(1, -1))}</code>`
+    : esc(part)
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) =>
+        `<a href="${u}"${u.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`)
+  ).join('');
+}
+
+const TOKENS = new RegExp([
+  /(\/\/[^\n]*)/, /("(?:\\.|[^"\\])*")/, /('(?:\\.|[^'\\])')/, /('[a-z_]\w*)/,
+  /\b(\d[\d_]*(?:\.\d+)?)/, /\b([a-z_]\w*!)(?!=)/,
+  /\b(as|break|const|continue|dyn|else|enum|false|fn|for|if|impl|in|let|loop|match|mod|mut|pub|return|self|Self|static|struct|super|trait|true|type|use|where|while)\b/,
+  /\b([A-Z]\w*|i32|i64|u8|u32|u64|usize|f64|bool|char|str)\b/,
+].map(r => r.source).join('|'), 'g');
+const TOKEN_CLASS = ['c', 's', 's', 'l', 'n', 'm', 'k', 'y'];
+function paint(code) {
+  let out = '', at = 0;
+  for (const m of code.matchAll(TOKENS)) {
+    const kind = m.slice(1).findIndex(x => x !== undefined);
+    out += esc(code.slice(at, m.index)) + `<span class="${TOKEN_CLASS[kind]}">${esc(m[0])}</span>`;
+    at = m.index + m[0].length;
+  }
+  return out + esc(code.slice(at));
+}
+
+/* ---------- تشغيل الكود على Rust Playground ---------- */
+async function runRust(code, tests) {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 45000);
+  try {
+    const res = await fetch('https://play.rust-lang.org/execute', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: stop.signal,
+      body: JSON.stringify({
+        channel: 'stable', mode: 'debug', edition: '2024',
+        crateType: tests ? 'lib' : 'bin', tests: !!tests, code, backtrace: false,
+      }),
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+
+const PLAIN_ERRORS = [
+  [/expected `;`|expected one of .*`;`/, 'ناقص `;`', 'حط فاصلة منقوطة في آخر السطر اللي قبل المكان ده.'],
+  [/unclosed delimiter/, 'فيه قوس مفتوح وماتقفلش', 'كل `{` و`(` و`[` لازم ليها قفلة.'],
+  [/unexpected closing delimiter|mismatched closing delimiter/, 'فيه قفلة قوس زيادة أو مش في مكانها', 'راجع الأقواس واحد واحد من الآخر.'],
+  [/cannot find macro/, 'اسم الأمر اللي قبل `!` غلط', 'راجع الإملاء: `println!`.'],
+  [/argument[s]? in format string|format argument/, 'عدد خانات `{}` مش زي عدد القيم', 'كل `{}` محتاجة قيمة واحدة بعد الفاصلة.'],
+  [/character literal may only contain one codepoint/, 'علامة `\'` لحرف واحد بس', 'لو عايز نص استخدم `"`.'],
+  [/expected/, 'المترجم كان مستني حاجة تانية هنا', 'بص على السطر ده واللي قبله، غالبًا رمز ناقص أو زيادة.'],
+];
+
+// بتطلّع من رسالة المترجم: أول خطأ، وسطره، وشرحه
+function explain(stderr) {
+  const m = stderr.match(/^error(?:\[(E\d+)\])?: (.*)$/m);
+  if (!m) return null;
+  const at = stderr.slice(m.index).match(/--> src\/\w+\.rs:(\d+)/);
+  const known = errors[m[1]];
+  const plain = !known && PLAIN_ERRORS.find(([re]) => re.test(m[2]));
+  return {
+    code: m[1], line: at ? +at[1] : 0, msg: m[2],
+    what: known ? known.what : plain ? plain[1] : '', fix: known ? known.fix : plain ? plain[2] : '',
+    see: known && bySlug[known.see],
+  };
+}
+
+const cleanErr = s => s.split('\n').filter(l => !/^\s*(Compiling|Finished|Running|Blocking|Updating|Locking)\b/.test(l)).join('\n').trim();
+const norm = s => s.replace(/\r/g, '').split('\n').map(l => l.trimEnd()).join('\n').trim();
+
+/* ---------- محرر الكود ---------- */
+const TAGS = {
+  bad: ['warn', 'الكود ده فيه غلطة مقصودة. شغّله، اقرا الرسالة، وصلّحه.'],
+  test: ['', 'الزرار هنا بيشغّل الاختبارات.'],
+  local: ['', 'انسخه وشغّله على جهازك، لأنه بيستنى كتابة أو بيحفظ ملف.'],
+  cmd: ['', 'أوامر تتكتب في PowerShell، سطر سطر.'],
+};
+
+function staticCode(b) {
+  const el = document.createElement('div');
+  el.className = 'ed';
+  const tag = TAGS[b.kind];
+  el.innerHTML = `${tag ? `<p class="tag">${tag[1]}</p>` : ''}
+    <div class="code"><div class="scroll"><pre>${b.kind === 'cmd' ? esc(b.code) : paint(b.code)}</pre></div></div>
+    <div class="acts"><button class="btn plain" type="button">انسخ</button></div>`;
+  $('pre', el).style.paddingLeft = '16px';
+  $('button', el).onclick = e => copy(b.code, e.target);
+  return el;
+}
+
+async function copy(text, btn) {
+  const old = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'اتنسخ'; }
+  catch { btn.textContent = 'ماقدرتش أنسخ، ظلله وانسخه بإيدك'; }
+  setTimeout(() => { btn.textContent = old; }, 1800);
+}
+
+function editor({ code, kind = 'rust', start = code, label = 'شغّل', onInput, onResult }) {
+  const el = document.createElement('div');
+  el.className = 'ed';
+  const tag = TAGS[kind];
+  el.innerHTML = `${tag ? `<p class="tag ${tag[0]}">${tag[1]}</p>` : ''}
+    <div class="code"><div class="nums" aria-hidden="true"></div><div class="scroll"><div class="wrap">
+      <pre aria-hidden="true"></pre>
+      <textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="محرر الكود. اضغط Escape ثم Tab للخروج منه"></textarea>
+    </div></div></div>
+    <div class="acts"><button class="btn run" type="button" title="Ctrl + Enter">${label}</button><button class="btn plain reset" type="button">رجّع الكود الأصلي</button></div>
+    <div class="out" aria-live="polite" hidden></div>`;
+  const ta = $('textarea', el), pre = $('pre', el), nums = $('.nums', el), out = $('.out', el), run = $('.run', el), reset = $('.reset', el);
+  let hit = 0, leaveTab = false;
+
+  const draw = () => {
+    pre.innerHTML = paint(ta.value) + '\n';
+    nums.innerHTML = ta.value.split('\n').map((_, i) => i + 1 === hit ? `<span class="hit">${i + 1}</span>` : i + 1).join('\n');
+    reset.hidden = ta.value === start;
+  };
+  const type = text => document.execCommand('insertText', false, text);
+
+  ta.value = code;
+  draw();
+  ta.oninput = () => { hit = 0; draw(); onInput && onInput(ta.value); };
+  reset.onclick = () => { ta.value = start; ta.oninput(); out.hidden = true; ta.focus(); };
+  ta.onkeydown = e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run.click(); return; }
+    if (e.key === 'Escape') { leaveTab = true; return; }
+    if (e.key === 'Tab' && !e.shiftKey && !leaveTab) { e.preventDefault(); type('    '); return; }
+    if (e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      const before = ta.value.slice(0, ta.selectionStart);
+      const indent = before.slice(before.lastIndexOf('\n') + 1).match(/^ */)[0];
+      type('\n' + indent + (/[{(\[]\s*$/.test(before) ? '    ' : ''));
+    }
+    leaveTab = false;
+  };
+
+  run.onclick = async () => {
+    if (run.disabled) return;
+    run.disabled = true;
+    run.textContent = 'بيترجم…';
+    const sent = ta.value;
+    let result = null, html;
+    try {
+      result = await runRust(sent, kind === 'test');
+      const why = result.success ? null : explain(result.stderr);
+      hit = why ? why.line : 0;
+      draw();
+      html = report(result, why);
+    } catch {
+      html = !/^(https?|file):$/.test(location.protocol)
+        ? `<h4 class="err">المعاينة دي مقفول عنها الإنترنت</h4><p>افتح ملف <code>index.html</code> في Chrome أو Edge، وزرار التشغيل هيشتغل.</p>`
+        : `<h4 class="err">ماوصلتش لخدمة التشغيل</h4><p>اتأكد من الإنترنت وجرّب تاني. الدروس والخطوات المصورة شغالة من غير نت، التشغيل بس هو اللي محتاجه.</p>`;
+    }
+    run.disabled = false;
+    run.textContent = label;
+    out.innerHTML = html;
+    out.hidden = false;
+    if (onResult) onResult(result, sent, out);
+  };
+  return el;
+}
+
+function report(r, why) {
+  const err = cleanErr(r.stderr);
+  const printed = r.stdout ? `<pre dir="ltr">${esc(r.stdout.trimEnd())}</pre>` : '';
+  if (r.success) {
+    const warns = (err.match(/^warning/gm) || []).length;
+    return `<h4>الناتج</h4>${printed || '<p>البرنامج اشتغل ومطبعش حاجة.</p>'}` +
+      (warns ? `<details><summary>فيه ملاحظات من المترجم (مش أخطاء)</summary><pre>${esc(err)}</pre></details>` : '');
+  }
+  if (why && !/test failed/.test(why.msg)) {
+    return `<h4 class="err">${why.line ? `غلطة في سطر ${why.line}` : 'فيه غلطة'}${why.what ? ': ' + md(why.what) : ''}</h4>
+      ${why.fix ? `<p>${md(why.fix)}</p>` : ''}
+      ${why.see ? `<p><a href="#${why.see.slug}">راجع درس: ${head(why.see.title)}</a></p>` : ''}
+      <details open><summary>رسالة المترجم الأصلية</summary><pre>${esc(err)}</pre></details>`;
+  }
+  const failedTest = /test failed/.test(r.stderr);
+  const timeout = /timed? ?out|signal|killed/i.test(r.exitDetail + r.stderr);
+  const head = failedTest ? 'فيه اختبار فشل. بص على left و right تحت.'
+    : timeout ? 'البرنامج وقف بالعافية. غالبًا فيه تكرار مابيخلصش.'
+    : 'البرنامج اشتغل وبعدين وقع (panic)';
+  return `<h4 class="err">${head}</h4>${printed}${failedTest ? '' : `<pre class="err">${esc(err)}</pre>`}`;
+}
+
+/* ---------- الخطوات المصورة ---------- */
+function stepper(b) {
+  const el = document.createElement('div');
+  el.className = 'step';
+  el.innerHTML = `<div class="two"><div class="src" tabindex="0" aria-label="الكود">${b.code.split('\n').map(l => `<div>${paint(l) || ' '}</div>`).join('')}</div>
+    <div class="mem"><h4>الذاكرة دلوقتي</h4><div class="vars"></div><div class="screen" aria-label="الشاشة"></div></div></div>
+    <div class="ctl"><p aria-live="polite"><span></span></p><button class="btn plain back" type="button">السابق</button><button class="btn next" type="button">التالي</button></div>`;
+  const lines = $$('.src > div', el), vars = $('.vars', el), back = $('.back', el), next = $('.next', el);
+  const box = (v, old) => {
+    const same = old.find(o => o.name === v.name);
+    const cls = !same || same.val !== v.val || same.flag !== v.flag ? ' new' : '';
+    if (v.flag === 'moved') return `<div class="var gone"><b>${v.name}</b><i dir="rtl">اتنقلت ملكيته</i></div>`;
+    if (v.flag === 'dropped') return `<div class="var gone"><b>${v.name}</b><i dir="rtl">اتمسح</i></div>`;
+    if (v.flag === 'heap') return `<div class="var${cls}"><b>${v.name}</b><i class="own">مالك</i><u>⟶</u><em>${esc(v.val)}</em></div>`;
+    if (v.flag === 'ref' || v.flag === 'mutref') return `<div class="var${cls}"><b>${v.name}</b><i>${v.flag === 'ref' ? '&amp;' : '&amp;mut '}${v.val}</i><small>${v.flag === 'ref' ? 'بيقرا بس' : 'مسموح يعدّل'}</small></div>`;
+    return `<div class="var${cls}"><b>${v.name}</b><i>${esc(v.val)}</i></div>`;
+  };
+  let at = 0;
+  const show = () => {
+    const s = b.steps[at], old = at ? b.steps[at - 1].vars : [];
+    lines.forEach((l, i) => l.classList.toggle('on', i + 1 === s.line));
+    vars.innerHTML = s.vars.map(v => box(v, old)).join('') || '<small style="direction:rtl">مفيش متغيرات لسه.</small>';
+    $('.screen', el).textContent = b.steps.slice(0, at + 1).map(x => x.out).filter(Boolean).join('\n');
+    $('.ctl span', el).innerHTML = s.note ? md(s.note) : 'القيم اتحدّثت في الذاكرة.';
+    back.disabled = at === 0;
+    next.textContent = at === b.steps.length - 1 ? 'من الأول' : 'التالي';
+  };
+  next.onclick = () => { at = (at + 1) % b.steps.length; show(); };
+  back.onclick = () => { if (at) at--; show(); };
+  show();
+  return el;
+}
+
+/* ---------- الأسئلة ---------- */
+function quiz(b) {
+  const el = document.createElement('div');
+  el.className = 'quiz';
+  el.innerHTML = `<p class="q">${md(b.q)}</p>` + b.opts.map(o => `<button type="button">${md(o.text)}</button>`).join('');
+  $$('button', el).forEach((btn, i) => btn.onclick = () => {
+    const o = b.opts[i];
+    if ($('.why', btn)) return;
+    btn.classList.add(o.ok ? 'yes' : 'no');
+    btn.insertAdjacentHTML('beforeend', `<span class="why" role="status"><b>${o.ok ? 'إجابة صحيحة.' : 'مش دي.'}</b> ${md(o.why.replace(/^صح[.،]\s*/, ''))}</span>`);
+  });
+  return el;
+}
+
+/* ---------- التمرين ---------- */
+function task(b, lesson) {
+  const el = document.createElement('section');
+  el.className = 'task';
+  el.innerHTML = `<h2>دورك</h2><p>${md(b.desc)}</p>`;
+  const ed = editor({
+    code: state.draft[lesson.slug] ?? b.start, start: b.start, label: 'شغّل وصحّح',
+    onInput: v => { state.draft[lesson.slug] = v; save(); },
+    onResult: (r, code, out) => {
+      if (!r || !r.success) return;
+      const right = norm(r.stdout) === norm(b.expect);
+      const miss = b.need.find(n => !new RegExp(n.re, 'm').test(code));
+      if (right && !miss) {
+        const first = !state.done[lesson.slug];
+        state.done[lesson.slug] = 1;
+        save();
+        paintProgress();
+        const all = first && doneCount() === course.lessons.length;
+        out.insertAdjacentHTML('afterbegin', `<h4 class="good">${all ? 'خلصت الكورس كله. إنت دلوقتي بتكتب Rust.' : 'صح! الدرس اتحسب لك.'}</h4>`);
+      } else if (right) {
+        out.insertAdjacentHTML('afterbegin', `<h4 class="err">الناتج صح، بس لسه فيه شرط</h4><p>${md(miss.msg)}</p>`);
+      } else {
+        out.insertAdjacentHTML('afterbegin', `<h4 class="err">الكود اشتغل، بس الناتج مختلف</h4><p>المطلوب:</p><pre dir="ltr" class="good">${esc(b.expect)}</pre>`);
+      }
+    },
+  });
+  el.append(ed);
+  const acts = $('.acts', ed);
+  let shown = 0;
+  const list = document.createElement('ul');
+  list.className = 'hints';
+  list.setAttribute('aria-live', 'polite');
+  const hint = Object.assign(document.createElement('button'), { className: 'btn plain', type: 'button', textContent: 'تلميح' });
+  hint.onclick = () => {
+    list.insertAdjacentHTML('beforeend', `<li>${md(b.hints[shown++])}</li>`);
+    if (shown === b.hints.length) hint.remove(); else hint.textContent = 'تلميح كمان';
+  };
+  const answer = Object.assign(document.createElement('button'), { className: 'btn plain', type: 'button', textContent: 'وريني الحل' });
+  answer.onclick = () => {
+    answer.remove();
+    el.insertAdjacentHTML('beforeend', '<p style="margin-top:20px">ده حل واحد من كذا حل. افهمه، وبعدين اكتبه بإيدك فوق من غير ما تبص:</p>');
+    el.append(staticCode({ kind: 'show', code: b.solve }));
+  };
+  acts.append(hint, answer);
+  el.append(list);
+  return el;
+}
+
+/* ---------- عرض الصفحات ---------- */
+function block(b, lesson) {
+  const el = (tag, html, cls) => Object.assign(document.createElement(tag), { innerHTML: html, className: cls || '' });
+  switch (b.t) {
+    case 'h': return el('h2', md(b.text));
+    case 'p': return el('p', md(b.text));
+    case 'ul': return el('ul', b.items.map(i => `<li>${md(i)}</li>`).join(''));
+    case 'note': return el('div', md(b.text), 'note');
+    case 'table': return el('div', `<table><thead><tr>${b.rows[0].map(c => `<th scope="col">${md(c)}</th>`).join('')}</tr></thead><tbody>${
+      b.rows.slice(1).map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`, 'tbl');
+    case 'step': return stepper(b);
+    case 'quiz': return quiz(b);
+    case 'task': return task(b, lesson);
+    case 'code': return ['rust', 'bad', 'test'].includes(b.kind) ? editor(b) : staticCode(b);
+  }
+}
+
+const CHECK = '<span class="dot"><svg viewBox="0 0 16 16" fill="none" stroke="#2b0b02" stroke-width="3" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5"/></svg></span>';
+const lessonLink = (l, current) => `<a href="#${l.slug}" data-slug="${l.slug}"${current ? ' aria-current="page"' : ''}>${CHECK}<span>${head(l.title)}</span></a>`;
+
+function paintProgress() {
+  $$('[data-slug]').forEach(a => {
+    const done = !!state.done[a.dataset.slug];
+    a.classList.toggle('done', done);
+    a.title = done ? 'خلصته' : '';
+  });
+  $$('.count').forEach(c => { c.textContent = `خلصت ${doneCount()} من ${course.lessons.length} درس`; });
+  $$('.bar i').forEach(i => { i.style.width = 100 * doneCount() / course.lessons.length + '%'; });
+}
+
+const CRAB = `<svg class="crab" viewBox="0 0 220 140" aria-hidden="true">
+  <g stroke="#b8330f" stroke-width="7" stroke-linecap="round" fill="none"><path d="M58 112 34 120 26 138M66 122 50 130 46 140M162 112l24 8 8 18M154 122l16 8 4 10"/></g>
+  <g class="cl"><path d="M62 96C40 94 30 80 32 62" stroke="#e04d22" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M34 66C10 62 4 36 18 18c2 12 6 18 14 22 0-10 4-18 14-24 12 20 8 46-12 50Z" fill="#ff6f45"/></g>
+  <g class="cr"><path d="M158 96c22-2 32-16 30-34" stroke="#e04d22" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M186 66c24-4 30-30 16-48-2 12-6 18-14 22 0-10-4-18-14-24-12 20-8 46 12 50Z" fill="#ff6f45"/></g>
+  <g class="eyes"><path d="M92 74V52M128 74V52" stroke="#e04d22" stroke-width="7"/><circle cx="92" cy="46" r="12" fill="#fff"/><circle cx="128" cy="46" r="12" fill="#fff"/><circle cx="94" cy="48" r="5.5" fill="#04262b"/><circle cx="126" cy="48" r="5.5" fill="#04262b"/></g>
+  <path d="M46 108c0-30 28-44 64-44s64 14 64 44c0 22-26 36-64 36s-64-14-64-36Z" fill="#ff6f45"/>
+  <path d="M62 92c8-12 24-18 42-19" stroke="#ffa487" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M96 104c8 9 20 9 28 0" stroke="#7a1f06" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`;
+
+function home(main) {
+  const next = bySlug[state.last] && !state.done[state.last] ? bySlug[state.last]
+    : course.lessons.find(l => !state.done[l.slug]);
+  const started = doneCount() > 0 || state.last;
+  main.innerHTML = `<section class="hero"><div>
+      <div class="say"><h1>اتعلم Rust من أول سطر</h1>
+        <p>مش محتاج تكون برمجت قبل كده. كل فكرة هتشوفها بتحصل قدامك خطوة خطوة، وبعدين تكتبها بإيدك وتتصحح لك.</p>
+        ${next ? `<a class="btn" href="#${next.slug}">${started ? 'كمّل: ' + head(next.title) : 'ابدأ أول درس'}</a>` : '<a class="btn" href="#lab">خلصت الكورس. افتح المعمل</a>'}</div>
+      <div class="stage">${CRAB}</div></div></section>
+    <section class="map"><h2>الطريق</h2>
+      <p>${course.lessons.length} درس بالترتيب، كل درس فيه شرح وتجربة وتمرين. الوحدة اللي حواليها إطار هي الأهم، وهي اللي بتفرّق Rust عن غيرها.</p>
+      ${started ? '<p class="count" style="margin:0"></p><div class="bar" style="margin:0 0 32px"><i></i></div>' : ''}
+      ${course.units.map((u, i) => `<div class="unit${i === 2 ? ' key' : ''}"><div><h3>${head(u.title)}</h3><p class="desc">${esc(u.desc)}</p></div>
+        <ol>${u.lessons.map(l => `<li>${lessonLink(l)}</li>`).join('')}</ol></div>`).join('')}</section>`;
+  const crab = $('.crab', main);
+  $('.stage', main).append(editor({
+    code: 'fn main() {\n    let name = "friend"; // اكتب اسمك بدل friend\n    println!("Welcome, {name}!");\n}',
+    onInput: () => { crab.setAttribute('class', 'crab'); },
+    onResult: r => crab.setAttribute('class', 'crab ' + (r && r.success ? 'happy' : 'sad')),
+  }));
+}
+
+function lessonPage(main, l) {
+  state.last = l.slug;
+  save();
+  const i = course.lessons.indexOf(l), prev = course.lessons[i - 1], next = course.lessons[i + 1];
+  const wide = matchMedia('(min-width: 941px)').matches;
+  main.innerHTML = `<div class="lesson"><aside class="side"><div><details${wide ? ' open' : ''}><summary>كل الدروس</summary>
+      <p class="count"></p><div class="bar"><i></i></div>
+      <nav aria-label="الدروس">${course.units.map(u => `<div class="unitbox"><h3>${head(u.title)}</h3>${u.lessons.map(x => lessonLink(x, x === l)).join('')}</div>`).join('')}</nav></details></div></aside>
+    <article><h1>${head(l.title)}</h1><p class="goal">في الدرس ده: ${md(l.goal)}.</p></article></div>`;
+  const art = $('article', main);
+  l.blocks.forEach(b => art.append(block(b, l)));
+  art.insertAdjacentHTML('beforeend', `<div class="ends">${prev ? `<a class="btn plain" href="#${prev.slug}">السابق: ${head(prev.title)}</a>` : '<span></span>'}
+    ${next ? `<a class="btn" href="#${next.slug}">التالي: ${head(next.title)}</a>` : '<a class="btn" href="#lab">افتح المعمل وابني حاجتك</a>'}</div>`);
+  const cur = $('.side [aria-current]', main), box = $('.side > div', main);
+  if (wide && cur) box.scrollTop = cur.offsetTop - 200;
+}
+
+function plainPage(main, p) {
+  main.innerHTML = `<article><h1>${head(p.title)}</h1><p class="goal">${md(p.goal)}</p></article>`;
+  p.blocks.forEach(b => $('article', main).append(block(b)));
+}
+
+function lab(main) {
+  const start = 'fn main() {\n    println!("Hello from my lab");\n}';
+  main.innerHTML = '<article><h1>المعمل</h1><p class="goal">مساحة فاضية تجرّب فيها أي حاجة. اللي بتكتبه بيتحفظ في المتصفح ده.</p></article>';
+  $('article', main).append(editor({ code: state.draft.lab ?? start, start, onInput: v => { state.draft.lab = v; save(); } }));
+  $('article', main).insertAdjacentHTML('beforeend', `<h2>مش عارف تجرّب إيه؟</h2><ul>
+    <li>اطبع مثلث من النجوم بـ loop جوه loop.</li>
+    <li>احسب مجموع الأرقام من 1 لـ 1000.</li>
+    <li>حوّل درجة حرارة من مئوي لفهرنهايت بدالة.</li>
+    <li>اعمل FizzBuzz: مضاعفات 3 تطبع Fizz، ومضاعفات 5 تطبع Buzz، والاتنين FizzBuzz.</li>
+    <li>اعكس حروف كلمة: دوّر على <code>.chars().rev()</code>.</li></ul>`);
+}
+
+function dictionary(main, title, goal, hint, items) {
+  main.innerHTML = `<article><h1>${title}</h1><p class="goal">${goal}</p>
+    <input class="find" type="search" placeholder="${hint}" aria-label="${hint}"><dl class="dict">${items.join('')}</dl><p class="none" hidden>مفيش نتيجة. جرّب كلمة أقصر.</p></article>`;
+  const list = $$('.dict > div', main);
+  $('.find', main).oninput = e => {
+    const q = e.target.value.trim().toLowerCase();
+    list.forEach(d => { d.hidden = !d.textContent.toLowerCase().includes(q); d.style.display = d.hidden ? 'none' : ''; });
+    $('.none', main).hidden = list.some(d => !d.hidden);
+  };
+}
+
+function route() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const main = $('main');
+  if (bySlug[id]) lessonPage(main, bySlug[id]);
+  else if (pages[id]) plainPage(main, pages[id]);
+  else if (id === 'lab') lab(main);
+  else if (id === 'errors') dictionary(main, 'قاموس الأخطاء', 'انسخ رقم الخطأ اللي ظهرلك، زي E0382، ودوّر عليه هنا.', 'رقم الخطأ أو كلمة',
+    Object.entries(errors).map(([code, e]) => `<div><dt>${code}</dt><dd><p class="t">${md(e.what)}</p><p>${md(e.fix)}</p><a href="#${e.see}">درس: ${head(bySlug[e.see].title)}</a></dd></div>`));
+  else if (id === 'glossary') dictionary(main, 'المصطلحات', 'الكلمة الإنجليزي، وبتتنطق إزاي، ومعناها.', 'دوّر على كلمة',
+    terms.map(([w, say, mean]) => `<div><dt>${esc(w)}<small>${esc(say)}</small></dt><dd>${md(mean)}</dd></div>`));
+  else home(main);
+  const name = $('h1', main).textContent;
+  document.title = id && id !== 'home' ? `${name} | اتعلم Rust` : 'اتعلم Rust من أول سطر';
+  $$('.top nav a').forEach(a => {
+    const on = a.hash.slice(1) === id || (a.hash === '#home' && (!id || !!bySlug[id]));
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  paintProgress();
+  scrollTo(0, 0);
+}
+
+const wipe = $('#wipe');
+wipe.onclick = () => {
+  if (wipe.dataset.sure) {
+    state = { done: {}, draft: {}, last: '' };
+    save();
+    delete wipe.dataset.sure;
+    wipe.textContent = 'امسح تقدمي';
+    location.hash = 'home';
+    route();
+  } else {
+    wipe.dataset.sure = 1;
+    wipe.textContent = 'متأكد؟ دوس تاني للمسح';
+    setTimeout(() => { delete wipe.dataset.sure; wipe.textContent = 'امسح تقدمي'; }, 4000);
+  }
+};
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
